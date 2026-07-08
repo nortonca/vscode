@@ -1,0 +1,12 @@
+[Unit]
+Description=Collect passive CL1 resting native HDF5 recording
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=labuser
+WorkingDirectory=/opt/cl-export
+Environment=PYTHONPATH=/opt/cl-export
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/usr/bin/python3 -m cl1_data_framework.device.collect --mode resting --duration-s 600 --out-dir /data/recordings --device-id cl1-2544-149 --machine-id cl1-2544-149

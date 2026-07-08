@@ -9,6 +9,7 @@
 	width: 100%;
 	height: 22px;
 	font-size: 12px;
+	font-family: var(--vscode-workbench-statusbar-font-family, inherit);
 	display: flex;
 	overflow: hidden;
 }
@@ -236,4 +237,151 @@
 .monaco-workbench .part.statusbar > .items-container > .statusbar-item.offline-kind a:hover:not(.disabled) {
 	color: var(--vscode-statusBarItem-offlineHoverForeground);
 	background-color: var(--vscode-statusBarItem-offlineHoverBackground) !important;
+}
+
+
+
+
+/* Bio LLM Studio: quiet center identity in the status bar. */
+.monaco-workbench .part.statusbar { position: relative; }
+.monaco-workbench .part.statusbar::before {
+	content: "Bio LLM Studio" !important;
+	position: absolute !important;
+	left: 50% !important;
+	top: 0 !important;
+	bottom: 0 !important;
+	transform: translateX(-50%) !important;
+	display: flex !important;
+	align-items: center !important;
+	pointer-events: none !important;
+	z-index: 50 !important;
+	font-family: var(--vscode-font-family), -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif !important;
+	font-size: 10px !important;
+	font-weight: 600 !important;
+	letter-spacing: 0.02em !important;
+	text-transform: none !important;
+	color: var(--vscode-statusBar-foreground, #c8d1cc) !important;
+	opacity: 0.62 !important;
+	white-space: nowrap !important;
+}
+
+/* Bio LLM Studio: compact terminal affordance above the status bar. */
+.monaco-workbench .part.statusbar .spark-terminal-bar {
+	position: fixed;
+	bottom: 22px;
+	left: 50%;
+	transform: translateX(-50%);
+	z-index: 30;
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	height: 24px;
+	padding: 0 13px;
+	cursor: pointer;
+	border-radius: 999px;
+	background: rgba(17, 20, 24, 0.76);
+	border: 1px solid rgba(228, 235, 232, 0.13);
+	box-shadow: 0 12px 34px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+	backdrop-filter: blur(18px) saturate(1.16);
+	-webkit-backdrop-filter: blur(18px) saturate(1.16);
+	color: var(--vscode-statusBar-foreground, #c8d1cc);
+	font-family: var(--vscode-font-family), -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0;
+	opacity: 0.76;
+	pointer-events: auto;
+	user-select: none;
+}
+
+.monaco-workbench .part.statusbar .spark-terminal-bar:hover {
+	opacity: 1;
+	border-color: var(--vscode-focusBorder, #7ab7a5);
+	background: rgba(122, 183, 165, 0.14);
+}
+
+.monaco-workbench .part.statusbar .spark-terminal-bar .bio-lucide {
+	display: inline-block;
+	width: 14px;
+	height: 14px;
+	flex: 0 0 auto;
+	color: #9bd8c4;
+	background-color: currentColor;
+	-webkit-mask-repeat: no-repeat;
+	-webkit-mask-position: center;
+	-webkit-mask-size: contain;
+	mask-repeat: no-repeat;
+	mask-position: center;
+	mask-size: contain;
+}
+
+.monaco-workbench .part.statusbar .spark-terminal-bar .bio-lucide-terminal {
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 17 6-6-6-6'/%3E%3Cpath d='M12 19h8'/%3E%3C/svg%3E");
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 17 6-6-6-6'/%3E%3Cpath d='M12 19h8'/%3E%3C/svg%3E");
+}
+/*** Handcrafted for Custom Font Size ***/
+
+.monaco-workbench .part.statusbar .codicon[class*='codicon-'] {
+    font-size: calc(var(--vscode-workbench-statusbar-font-size) * 1.333333);
+}
+
+
+
+/*** Generated for Custom Font Size ***/
+
+.monaco-workbench .part.statusbar {
+    height: calc(var(--vscode-workbench-statusbar-font-size) * 1.833333);
+    font-size: calc(var(--vscode-workbench-statusbar-font-size) * 1)
+}
+.monaco-workbench .part.statusbar:not(:focus).status-border-top::after {
+    height: 1px
+}
+.monaco-workbench .part.statusbar > .items-container > .statusbar-item {
+    line-height: calc(var(--vscode-workbench-statusbar-font-size) * 1.833333)
+}
+.monaco-workbench .part.statusbar > .items-container > .statusbar-item.has-beak > .status-bar-item-beak-container {
+    left: calc(50% - calc(var(--vscode-workbench-statusbar-font-size) * 0.416667));
+    top: calc(var(--vscode-workbench-statusbar-font-size) * -0.416667);
+    width: calc(var(--vscode-workbench-statusbar-font-size) * 0.833333);
+    height: calc(var(--vscode-workbench-statusbar-font-size) * 0.416667)
+}
+.monaco-workbench .part.statusbar > .items-container > .statusbar-item.left.first-visible-item {
+    padding-left: calc(var(--vscode-workbench-statusbar-font-size) * 0.166667)
+}
+.monaco-workbench .part.statusbar > .items-container > .statusbar-item.right.last-visible-item {
+    padding-right: calc(var(--vscode-workbench-statusbar-font-size) * 0.166667)
+}
+.monaco-workbench .part.statusbar > .items-container > .statusbar-item > .statusbar-item-label {
+    margin-right: calc(var(--vscode-workbench-statusbar-font-size) * 0.25);
+    margin-left: calc(var(--vscode-workbench-statusbar-font-size) * 0.25);
+    padding: 0 calc(var(--vscode-workbench-statusbar-font-size) * 0.416667);
+    outline-width: calc(var(--vscode-workbench-statusbar-font-size) * 0)
+}
+.monaco-workbench .part.statusbar > .items-container > .statusbar-item.compact-left > .statusbar-item-label {
+    margin-right: calc(var(--vscode-workbench-statusbar-font-size) * 0.416667);
+    padding: 0 calc(var(--vscode-workbench-statusbar-font-size) * 0.25)
+}
+.monaco-workbench .part.statusbar > .items-container > .statusbar-item.compact-right > .statusbar-item-label {
+    margin-left: calc(var(--vscode-workbench-statusbar-font-size) * 0.416667);
+    padding: 0 calc(var(--vscode-workbench-statusbar-font-size) * 0.25)
+}
+.monaco-workbench .part.statusbar > .items-container > .statusbar-item.left.first-visible-item > .statusbar-item-label, .monaco-workbench .part.statusbar > .items-container > .statusbar-item.right.last-visible-item > .statusbar-item-label, .monaco-workbench .part.statusbar > .items-container > .statusbar-item.has-background-color > .statusbar-item-label {
+    padding-left: calc(var(--vscode-workbench-statusbar-font-size) * 0.666667);
+    padding-right: calc(var(--vscode-workbench-statusbar-font-size) * 0.666667)
+}
+.monaco-workbench .part.statusbar > .items-container > .statusbar-item.compact-left.has-background-color > .statusbar-item-label {
+    padding-left: calc(var(--vscode-workbench-statusbar-font-size) * 0.25);
+    padding-right: calc(var(--vscode-workbench-statusbar-font-size) * 0.833333)
+}
+.monaco-workbench .part.statusbar > .items-container > .statusbar-item.compact-right.has-background-color > .statusbar-item-label {
+    padding-left: calc(var(--vscode-workbench-statusbar-font-size) * 0.833333);
+    padding-right: calc(var(--vscode-workbench-statusbar-font-size) * 0.25)
+}
+.monaco-workbench .part.statusbar > .items-container > .statusbar-item a:active:not(.disabled) {
+    outline: 1px solid var(--vscode-contrastActiveBorder);
+    outline-offset: calc(var(--vscode-workbench-statusbar-font-size) * -0.083333)
+}
+.monaco-workbench .part.statusbar > .items-container > .statusbar-item a:hover:not(.disabled) {
+    outline: 1px dashed var(--vscode-contrastActiveBorder);
+    outline-offset: calc(var(--vscode-workbench-statusbar-font-size) * -0.083333)
 }

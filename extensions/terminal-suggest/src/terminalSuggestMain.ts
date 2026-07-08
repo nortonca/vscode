@@ -11,6 +11,8 @@ import azdSpec from './completions/azd';
 import cdSpec from './completions/cd';
 import codeCompletionSpec from './completions/code';
 import codeInsidersCompletionSpec from './completions/code-insiders';
+import sparkIdeCompletionSpec from './completions/spark-ide';
+import sparkIdeInsidersCompletionSpec from './completions/spark-ide-insiders';
 import codeTunnelCompletionSpec from './completions/code-tunnel';
 import codeTunnelInsidersCompletionSpec from './completions/code-tunnel-insiders';
 import copilotSpec from './completions/copilot';
@@ -67,6 +69,8 @@ export const availableSpecs: Fig.Spec[] = [
 	ghCompletionSpec,
 	npmCompletionSpec,
 	npxCompletionSpec,
+	sparkIdeInsidersCompletionSpec,
+	sparkIdeCompletionSpec,
 	pnpmCompletionSpec,
 	setLocationSpec,
 	yarnCompletionSpec,

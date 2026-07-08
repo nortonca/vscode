@@ -21,6 +21,7 @@ import { Color } from '../../../../base/common/color.js';
 import { EventType, EventHelper, Dimension, append, $, addDisposableListener, prepend, reset, getWindow, getWindowId, isAncestor, getActiveDocument, isHTMLElement } from '../../../../base/browser/dom.js';
 import { CustomMenubarControl } from './menubarControl.js';
 import { IInstantiationService, ServicesAccessor } from '../../../../platform/instantiation/common/instantiation.js';
+import { ICommandService } from '../../../../platform/commands/common/commands.js';
 import { Emitter, Event } from '../../../../base/common/event.js';
 import { IStorageService, StorageScope } from '../../../../platform/storage/common/storage.js';
 import { Parts, IWorkbenchLayoutService, ActivityBarPosition, LayoutSettings, EditorActionsLocation, EditorTabsMode } from '../../../services/layout/browser/layoutService.js';
@@ -505,6 +506,10 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
 			}));
 		}
 
+		if (!this.isAuxiliary && hasCustomTitlebar(this.configurationService, this.titleBarStyle)) {
+			this.createBioStudioLauncher();
+		}
+
 		// Create Toolbar Actions
 		if (hasCustomTitlebar(this.configurationService, this.titleBarStyle)) {
 			this.actionToolBarElement = append(this.rightContent, $('div.action-toolbar-container'));
@@ -581,6 +586,26 @@ export class BrowserTitlebarPart extends Part implements ITitlebarPart {
 		this.updateStyles();
 
 		return this.element;
+	}
+
+	private createBioStudioLauncher(): void {
+		const launcher = append(this.rightContent, $('.bio-studio-titlebar-launcher', { 'aria-label': localize('bioStudioLauncher', "Bio LLM Studio") }));
+		const createButton = (className: string, icon: string, label: string, command: string): void => {
+			const button = append(launcher, $('button.bio-studio-titlebar-button', {
+				type: 'button',
+				title: label,
+				'aria-label': label
+			}, $(`span.bio-lucide.${icon}`, { 'aria-hidden': 'true' }), $('span.bio-studio-titlebar-label', {}, className)));
+
+			button.classList.add(`bio-studio-titlebar-${className.toLowerCase()}`);
+			this._register(addDisposableListener(button, EventType.CLICK, event => {
+				EventHelper.stop(event, true);
+				this.instantiationService.invokeFunction(accessor => accessor.get(ICommandService).executeCommand(command));
+			}));
+		};
+
+		createButton('Agent', 'bio-lucide-bot', localize('bioStudioOpenAgent', "Open Bio LLM Agent"), 'spark.openPanel');
+		createButton('CL1', 'bio-lucide-activity', localize('bioStudioOpenVisualizer', "Open CL1 Visualizer"), 'spark.openNeuralVisualizer');
 	}
 
 	private createTitle(): void {

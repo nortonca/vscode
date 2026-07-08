@@ -1,0 +1,10 @@
+[Unit]
+Description=Run CL1 native HDF5 exporter every 15 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

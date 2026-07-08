@@ -9,6 +9,7 @@ import { Disposable, DisposableStore, disposeIfDisposable, IDisposable, MutableD
 import { MultiWindowParts, Part } from '../../part.js';
 import { EventType as TouchEventType, Gesture, GestureEvent } from '../../../../base/browser/touch.js';
 import { IInstantiationService } from '../../../../platform/instantiation/common/instantiation.js';
+import { ICommandService } from '../../../../platform/commands/common/commands.js';
 import { StatusbarAlignment, IStatusbarService, IStatusbarEntry, IStatusbarEntryAccessor, IStatusbarStyleOverride, isStatusbarEntryLocation, IStatusbarEntryLocation, isStatusbarEntryPriority, IStatusbarEntryPriority } from '../../../services/statusbar/browser/statusbar.js';
 import { IContextMenuService } from '../../../../platform/contextview/browser/contextView.js';
 import { IAction, Separator, toAction } from '../../../../base/common/actions.js';
@@ -36,6 +37,8 @@ import { StatusBarFocused } from '../../../common/contextkeys.js';
 import { Emitter, Event } from '../../../../base/common/event.js';
 import { IView } from '../../../../base/browser/ui/grid/grid.js';
 import { isManagedHoverTooltipHTMLElement, isManagedHoverTooltipMarkdownString } from '../../../../base/browser/ui/hover/hover.js';
+import { IConfigurationService } from '../../../../platform/configuration/common/configuration.js';
+import { FONT, getFontSize, updateStatusBarSize } from '../../../../base/common/font.js';
 
 export interface IStatusbarEntryContainer extends IDisposable {
 
@@ -118,14 +121,14 @@ interface IPendingStatusbarEntry {
 
 class StatusbarPart extends Part implements IStatusbarEntryContainer {
 
-	static readonly HEIGHT = 22;
+	static get HEIGHT() { return FONT.statusBarSize22; }
 
 	//#region IView
 
 	readonly minimumWidth: number = 0;
 	readonly maximumWidth: number = Number.POSITIVE_INFINITY;
-	readonly minimumHeight: number = StatusbarPart.HEIGHT;
-	readonly maximumHeight: number = StatusbarPart.HEIGHT;
+	get minimumHeight(): number { return FONT.statusBarSize22; }
+	get maximumHeight(): number { return FONT.statusBarSize22; }
 
 	//#endregion
 
@@ -160,8 +163,18 @@ class StatusbarPart extends Part implements IStatusbarEntryContainer {
 		@IWorkbenchLayoutService layoutService: IWorkbenchLayoutService,
 		@IContextMenuService private readonly contextMenuService: IContextMenuService,
 		@IContextKeyService private readonly contextKeyService: IContextKeyService,
+		@IConfigurationService private readonly configurationService: IConfigurationService,
 	) {
 		super(id, { hasTitle: false }, themeService, storageService, layoutService);
+
+		this._register(configurationService.onDidChangeConfiguration(e => {
+			if (e.affectsConfiguration('workbench.statusBar.experimental.fontFamily')) {
+				this.applyStatusBarFontFamily();
+			}
+			if (e.affectsConfiguration('workbench.statusBar.experimental.fontSize')) {
+				this.applyStatusBarFontSize();
+			}
+		}));
 
 		this.viewModel = this._register(new StatusbarViewModel(storageService));
 		this.onDidChangeEntryVisibility = this.viewModel.onDidChangeEntryVisibility;
@@ -427,7 +440,47 @@ class StatusbarPart extends Part implements IStatusbarEntryContainer {
 		// Initial status bar entries
 		this.createInitialStatusbarEntries();
 
+		// Bio LLM Studio: a compact bar just above the status bar that opens the integrated terminal
+		const sparkTerminalBar = $('.spark-terminal-bar', { title: localize('sparkOpenTerminal', "Open Terminal") }, $('span.bio-lucide.bio-lucide-terminal', { 'aria-hidden': 'true' }), $('span.spark-tb-label', {}, localize('sparkTerminal', "Terminal")));
+		this._register(addDisposableListener(sparkTerminalBar, EventType.CLICK, () => {
+			this.instantiationService.invokeFunction(accessor => accessor.get(ICommandService).executeCommand('workbench.action.terminal.toggleTerminal'));
+		}));
+		this.element.appendChild(sparkTerminalBar);
+
+		this.applyStatusBarFontFamily(this.element);
+		this.applyStatusBarFontSize(this.element);
+
 		return this.element;
+	}
+
+	private applyStatusBarFontFamily(container?: HTMLElement): void {
+		const target = container ?? this.getContainer();
+		if (!target) {
+			return;
+		}
+		const family = this.configurationService.getValue<string>('workbench.statusBar.experimental.fontFamily');
+		if (family) {
+			target.style.setProperty('--vscode-workbench-statusbar-font-family', family);
+		} else {
+			target.style.removeProperty('--vscode-workbench-statusbar-font-family');
+		}
+
+		this._onDidChange.fire(undefined); // Signal grid that size constraints changed
+	}
+
+	private applyStatusBarFontSize(container?: HTMLElement): void {
+		const target = container ?? this.getContainer();
+		if (!target) {
+			return;
+		}
+
+		const configuredSize = getFontSize(this.configurationService, 'workbench.statusBar.experimental.fontSize', FONT.defaultStatusBarSize);
+
+		updateStatusBarSize(configuredSize);
+
+		target.style.setProperty('--vscode-workbench-statusbar-font-size', `${FONT.statusBarSize}px`);
+
+		this._onDidChange.fire(undefined); // Signal grid that size constraints changed
 	}
 
 	private createInitialStatusbarEntries(): void {
@@ -724,8 +777,9 @@ export class MainStatusbarPart extends StatusbarPart {
 		@IWorkbenchLayoutService layoutService: IWorkbenchLayoutService,
 		@IContextMenuService contextMenuService: IContextMenuService,
 		@IContextKeyService contextKeyService: IContextKeyService,
+		@IConfigurationService configurationService: IConfigurationService,
 	) {
-		super(Parts.STATUSBAR_PART, instantiationService, themeService, contextService, storageService, layoutService, contextMenuService, contextKeyService);
+		super(Parts.STATUSBAR_PART, instantiationService, themeService, contextService, storageService, layoutService, contextMenuService, contextKeyService, configurationService);
 	}
 }
 
@@ -738,7 +792,7 @@ export class AuxiliaryStatusbarPart extends StatusbarPart implements IAuxiliaryS
 
 	private static COUNTER = 1;
 
-	readonly height = StatusbarPart.HEIGHT;
+	get height() { return StatusbarPart.HEIGHT; }
 
 	constructor(
 		readonly container: HTMLElement,
@@ -749,9 +803,10 @@ export class AuxiliaryStatusbarPart extends StatusbarPart implements IAuxiliaryS
 		@IWorkbenchLayoutService layoutService: IWorkbenchLayoutService,
 		@IContextMenuService contextMenuService: IContextMenuService,
 		@IContextKeyService contextKeyService: IContextKeyService,
+		@IConfigurationService configurationService: IConfigurationService,
 	) {
 		const id = AuxiliaryStatusbarPart.COUNTER++;
-		super(`workbench.parts.auxiliaryStatus.${id}`, instantiationService, themeService, contextService, storageService, layoutService, contextMenuService, contextKeyService);
+		super(`workbench.parts.auxiliaryStatus.${id}`, instantiationService, themeService, contextService, storageService, layoutService, contextMenuService, contextKeyService, configurationService);
 	}
 }
 

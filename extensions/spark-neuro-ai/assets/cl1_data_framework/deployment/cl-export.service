@@ -1,0 +1,11 @@
+[Unit]
+Description=CL1 native HDF5 exporter to IBM COS
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+WorkingDirectory=/opt/cl-export
+Environment=PYTHONPATH=/opt/cl-export
+EnvironmentFile=/etc/cl-export/.env
+ExecStart=/usr/bin/python3 -m cl1_data_framework.ibm_cos export-once

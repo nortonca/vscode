@@ -134,7 +134,7 @@ async function main(buildDir?: string): Promise<void> {
 	await retrySignOnKeychainError(() => sign(appOpts));
 }
 
-if (import.meta.main) {
+if (import.meta.main || process.argv[1]?.endsWith('sign.ts')) {
 	main(process.argv[2]).catch(async err => {
 		console.error(err);
 		const tempDir = process.env['AGENT_TEMPDIRECTORY'];

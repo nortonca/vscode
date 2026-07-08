@@ -76,6 +76,7 @@ export const enum TerminalSettingId {
 	DetectLocale = 'terminal.integrated.detectLocale',
 	DefaultLocation = 'terminal.integrated.defaultLocation',
 	GpuAcceleration = 'terminal.integrated.gpuAcceleration',
+	RendererBackend = 'terminal.integrated.rendererBackend',
 	TerminalTitleSeparator = 'terminal.integrated.tabs.separator',
 	TerminalTitle = 'terminal.integrated.tabs.title',
 	TerminalDescription = 'terminal.integrated.tabs.description',

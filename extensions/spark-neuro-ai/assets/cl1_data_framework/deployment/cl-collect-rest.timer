@@ -1,0 +1,10 @@
+[Unit]
+Description=Collect passive CL1 resting data every 15 minutes
+
+[Timer]
+OnBootSec=90s
+OnUnitActiveSec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

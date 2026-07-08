@@ -48,6 +48,7 @@ import type { CommandDetectionCapability } from '../../../../../platform/termina
 import { URI } from '../../../../../base/common/uri.js';
 import { isNumber } from '../../../../../base/common/types.js';
 import { clamp } from '../../../../../base/common/numbers.js';
+import { ITerminalRendererBackendResolution, resolveTerminalRendererBackend } from './ghosttyBridge.js';
 
 const enum RenderConstants {
 	SmoothScrollDuration = 125
@@ -112,6 +113,7 @@ export class XtermTerminal extends Disposable implements IXtermTerminal, IDetach
 	private readonly _xtermAddonLoader: XtermAddonImporter;
 	private readonly _xtermColorProvider: IXtermColorProvider;
 	private readonly _capabilities: ITerminalCapabilityStore;
+	private _rendererBackend: ITerminalRendererBackendResolution;
 
 	private static _suggestedRendererType: 'dom' | undefined = undefined;
 	private _attached?: { container: HTMLElement; options: IXtermAttachToElementOptions };
@@ -222,6 +224,7 @@ export class XtermTerminal extends Disposable implements IXtermTerminal, IDetach
 		const font = this._terminalConfigurationService.getFont(dom.getActiveWindow(), undefined, true);
 		const config = this._terminalConfigurationService.config;
 		const editorOptions = this._configurationService.getValue<IEditorOptions>('editor');
+		this._rendererBackend = resolveTerminalRendererBackend(config.rendererBackend, this._logService);
 
 		this.raw = this._register(new xtermCtor({
 			allowProposedApi: true,
@@ -285,6 +288,10 @@ export class XtermTerminal extends Disposable implements IXtermTerminal, IDetach
 			this._register(this._configurationService.onDidChangeConfiguration(async e => {
 				if (e.affectsConfiguration(TerminalSettingId.GpuAcceleration)) {
 					XtermTerminal._suggestedRendererType = undefined;
+				}
+				if (e.affectsConfiguration(TerminalSettingId.RendererBackend)) {
+					this._rendererBackend = resolveTerminalRendererBackend(this._terminalConfigurationService.config.rendererBackend, this._logService);
+					this._updateRendererBackendDomState();
 				}
 				if (e.affectsConfiguration('terminal.integrated') || e.affectsConfiguration('editor.fastScrollSensitivity') || e.affectsConfiguration('editor.mouseWheelScrollSensitivity') || e.affectsConfiguration('editor.multiCursorModifier')) {
 					this.updateConfig();
@@ -502,6 +509,7 @@ export class XtermTerminal extends Disposable implements IXtermTerminal, IDetach
 		if (!this.raw.element || !this.raw.textarea) {
 			throw new Error('xterm elements not set after open');
 		}
+		this._updateRendererBackendDomState();
 
 		const ad = this._attachedDisposables;
 		ad.clear();
@@ -550,6 +558,8 @@ export class XtermTerminal extends Disposable implements IXtermTerminal, IDetach
 
 	updateConfig(): void {
 		const config = this._terminalConfigurationService.config;
+		this._rendererBackend = resolveTerminalRendererBackend(config.rendererBackend, this._logService);
+		this._updateRendererBackendDomState();
 		this.raw.options.altClickMovesCursor = config.altClickMovesCursor;
 		this._setCursorBlink(config.cursorBlinking);
 		this._setTextBlinking(config.textBlinking);
@@ -594,7 +604,20 @@ export class XtermTerminal extends Disposable implements IXtermTerminal, IDetach
 	}
 
 	private _shouldLoadWebgl(): boolean {
+		if (this._rendererBackend.backend === 'ghostty') {
+			return false;
+		}
 		return (this._terminalConfigurationService.config.gpuAcceleration === 'auto' && XtermTerminal._suggestedRendererType === undefined) || this._terminalConfigurationService.config.gpuAcceleration === 'on';
+	}
+
+	private _updateRendererBackendDomState(): void {
+		if (!this.raw.element) {
+			return;
+		}
+		this.raw.element.dataset.terminalRendererBackend = this._rendererBackend.backend;
+		this.raw.element.dataset.terminalRendererBackendReason = this._rendererBackend.reason;
+		this.raw.element.classList.toggle('terminal-backend-ghostty', this._rendererBackend.backend === 'ghostty');
+		this.raw.element.classList.toggle('terminal-backend-xterm', this._rendererBackend.backend === 'xterm');
 	}
 
 	forceRedraw() {

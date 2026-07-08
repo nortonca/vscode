@@ -1138,3 +1138,282 @@
 .monaco-workbench .part.editor > .content .gettingStartedContainer .gettingStartedSlide .getting-started-checkbox {
 	border-color: var(--vscode-checkbox-border) !important;
 }
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer {
+	--spark-bg: #03040a;
+	--spark-bg-2: #05050c;
+	--spark-bg-3: #09091a;
+	--spark-line: rgba(0, 229, 255, 0.22);
+	--spark-cyan: #00e5ff;
+	--spark-mint: #00ffc6;
+	--spark-pink: #ff2d95;
+	--spark-violet: #7c5cff;
+	--spark-text: #ecfdff;
+	--spark-muted: #9aaec8;
+	--spark-cut-sm: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+	--spark-cut-md: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+	background:
+		radial-gradient(circle at 78% 22%, rgba(255, 45, 149, 0.16), transparent 34%),
+		radial-gradient(circle at 24% 80%, rgba(0, 229, 255, 0.14), transparent 36%),
+		linear-gradient(135deg, var(--spark-bg), #060617 52%, #03040a);
+	color: var(--spark-text);
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer .gettingStartedSlideCategories {
+	padding: 22px 34px;
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer .gettingStartedSlideCategories > .gettingStartedCategoriesContainer {
+	max-width: 1280px;
+	grid-template-rows: 24% minmax(min-content, auto) min-content;
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer .spark-welcome-header {
+	position: relative;
+	display: grid;
+	grid-template-columns: 148px minmax(0, 1fr);
+	gap: 24px;
+	align-items: center;
+	min-height: 126px;
+	padding: 8px 0 22px;
+	overflow: visible;
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer .spark-welcome-header::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: 0;
+	height: 1px;
+	background: linear-gradient(90deg, var(--spark-cyan), var(--spark-mint), transparent 68%);
+	box-shadow: 0 0 18px rgba(0, 229, 255, 0.38);
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer .spark-welcome-brandmark {
+	width: 136px;
+	height: 104px;
+	background: transparent url('./spark-ide-logo.svg') center / contain no-repeat;
+	border: 0;
+	clip-path: none;
+	filter: drop-shadow(0 0 16px rgba(0, 229, 255, 0.32));
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer .spark-welcome-copy {
+	min-width: 0;
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer .spark-welcome-header h1.product-name {
+	padding: 0;
+	color: var(--spark-text);
+	font-size: 4.2em;
+	font-weight: 800;
+	line-height: 0.95;
+	text-shadow: 0 0 22px rgba(0, 229, 255, 0.26);
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer .spark-welcome-header .subtitle {
+	margin-top: 12px;
+	color: var(--spark-muted);
+	font-size: 1.45em;
+	font-weight: 500;
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer .spark-welcome-kicker {
+	position: absolute;
+	right: 0;
+	bottom: 24px;
+	color: var(--spark-mint);
+	font-size: 11px;
+	font-weight: 800;
+	letter-spacing: 0.18em;
+	text-transform: uppercase;
+	text-shadow: 0 0 12px rgba(0, 255, 198, 0.55);
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer h2 {
+	color: var(--spark-text);
+	font-size: 1.55em;
+	font-weight: 650;
+	letter-spacing: 0;
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer .button-link {
+	color: var(--spark-mint);
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer .gettingStartedSlideCategories .start-container li,
+.monaco-workbench .part.editor > .content .gettingStartedContainer .gettingStartedSlideCategories .recently-opened li,
+.monaco-workbench .part.editor > .content .gettingStartedContainer .gettingStartedSlide .getting-started-category {
+	border: 1px solid rgba(0, 229, 255, 0.18);
+	background:
+		linear-gradient(90deg, rgba(0, 229, 255, 0.08), transparent 42%),
+		rgba(5, 5, 12, 0.74);
+	clip-path: var(--spark-cut-sm);
+	border-radius: 0;
+	box-shadow: 0 14px 34px rgba(0, 0, 0, 0.22);
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer .gettingStartedSlideCategories .start-container li,
+.monaco-workbench .part.editor > .content .gettingStartedContainer .gettingStartedSlideCategories .recently-opened li {
+	margin: 6px 0;
+	padding: 5px 10px 5px 8px;
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer .gettingStartedSlide .getting-started-category:hover,
+.monaco-workbench .part.editor > .content .gettingStartedContainer .gettingStartedSlideCategories .start-container li:hover,
+.monaco-workbench .part.editor > .content .gettingStartedContainer .gettingStartedSlideCategories .recently-opened li:hover {
+	border-color: rgba(0, 255, 198, 0.44);
+	background:
+		linear-gradient(90deg, rgba(0, 255, 198, 0.12), rgba(255, 45, 149, 0.06)),
+		rgba(8, 10, 24, 0.9);
+	box-shadow: 0 0 22px rgba(0, 255, 198, 0.12);
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer .gettingStartedSlide .getting-started-category.featured {
+	border-color: rgba(255, 45, 149, 0.42);
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer .gettingStartedSlide .getting-started-category .featured {
+	border-top-color: var(--spark-pink);
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer .progress-bar-inner {
+	background: linear-gradient(90deg, var(--spark-cyan), var(--spark-mint), var(--spark-pink));
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer .footer {
+	color: var(--spark-muted);
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer.width-constrained .spark-welcome-header,
+.monaco-workbench .part.editor > .content .gettingStartedContainer.height-constrained .spark-welcome-header {
+	display: none;
+}
+
+/* Spark: remove right-edge marker pseudo-elements from welcome action rows. */
+.monaco-workbench .part.editor > .content .gettingStartedContainer .start-container li {
+	overflow: hidden !important;
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer .start-container li::before,
+.monaco-workbench .part.editor > .content .gettingStartedContainer .start-container li::after,
+.monaco-workbench .part.editor > .content .gettingStartedContainer .start-container li > .button-link::before,
+.monaco-workbench .part.editor > .content .gettingStartedContainer .start-container li > .button-link::after {
+	content: none !important;
+	display: none !important;
+}
+
+/* Spark: permanently remove the Walkthroughs + Announcements sections from the welcome page */
+.gettingStartedContainer .index-list.getting-started,
+.gettingStartedContainer .index-list.announcements { display: none !important; }
+
+/* Bio LLM Studio: late Bio Atlas welcome override. */
+.monaco-workbench .part.editor > .content .gettingStartedContainer {
+	--spark-bg: #0b0d10;
+	--spark-bg-2: #111418;
+	--spark-bg-3: #15191e;
+	--spark-line: rgba(210, 219, 224, 0.14);
+	--spark-cyan: #8bb8d8;
+	--spark-mint: #7ab7a5;
+	--spark-pink: #d6a95f;
+	--spark-violet: #9bd8c4;
+	--spark-text: #f3f0e8;
+	--spark-muted: #9aa4a3;
+	--spark-cut-sm: inset(0 round 8px);
+	--spark-cut-md: inset(0 round 10px);
+	background: #0b0d10 !important;
+	color: var(--spark-text);
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer .gettingStartedSlideCategories {
+	padding: 28px 38px !important;
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer .spark-welcome-header {
+	grid-template-columns: 92px minmax(0, 1fr) !important;
+	gap: 22px !important;
+	min-height: 112px !important;
+	padding: 6px 0 20px !important;
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer .spark-welcome-header::after {
+	background: rgba(210, 219, 224, 0.16) !important;
+	box-shadow: none !important;
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer .spark-welcome-brandmark {
+	width: 78px !important;
+	height: 78px !important;
+	border: 1px solid rgba(210, 219, 224, 0.14) !important;
+	border-radius: 18px !important;
+	background-color: #111418 !important;
+	background-size: 68% auto !important;
+	filter: none !important;
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer .spark-welcome-header h1.product-name {
+	color: var(--spark-text) !important;
+	font-size: clamp(34px, 5vw, 58px) !important;
+	font-weight: 650 !important;
+	line-height: 1 !important;
+	letter-spacing: 0 !important;
+	text-shadow: none !important;
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer .spark-welcome-header .subtitle {
+	margin-top: 10px !important;
+	color: var(--spark-muted) !important;
+	font-size: 1.15em !important;
+	font-weight: 450 !important;
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer .spark-welcome-kicker {
+	color: #9bd8c4 !important;
+	font-weight: 650 !important;
+	letter-spacing: 0.08em !important;
+	text-shadow: none !important;
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer h2 {
+	color: var(--spark-text) !important;
+	font-weight: 600 !important;
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer .button-link {
+	color: #9bd8c4 !important;
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer .gettingStartedSlideCategories .start-container li,
+.monaco-workbench .part.editor > .content .gettingStartedContainer .gettingStartedSlideCategories .recently-opened li,
+.monaco-workbench .part.editor > .content .gettingStartedContainer .gettingStartedSlide .getting-started-category {
+	border: 1px solid rgba(210, 219, 224, 0.12) !important;
+	background: #111418 !important;
+	clip-path: none !important;
+	border-radius: 8px !important;
+	box-shadow: none !important;
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer .gettingStartedSlide .getting-started-category:hover,
+.monaco-workbench .part.editor > .content .gettingStartedContainer .gettingStartedSlideCategories .start-container li:hover,
+.monaco-workbench .part.editor > .content .gettingStartedContainer .gettingStartedSlideCategories .recently-opened li:hover {
+	border-color: rgba(155, 216, 196, 0.42) !important;
+	background: #15191e !important;
+	box-shadow: none !important;
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer .gettingStartedSlide .getting-started-category.featured {
+	border-color: rgba(122, 183, 165, 0.34) !important;
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer .gettingStartedSlide .getting-started-category .featured {
+	border-top-color: #7ab7a5 !important;
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer .progress-bar-inner {
+	background: #7ab7a5 !important;
+}
+
+.monaco-workbench .part.editor > .content .gettingStartedContainer .footer {
+	color: var(--spark-muted) !important;
+}

@@ -208,7 +208,7 @@ class ImagePreview extends MediaPreview {
 	<div class="loading-indicator"></div>
 	<div class="image-load-error">
 		<p>${vscode.l10n.t("An error occurred while loading the image.")}</p>
-		<a href="#" class="open-file-link">${vscode.l10n.t("Open file using VS Code's standard text/binary editor?")}</a>
+		<a href="#" class="open-file-link">${vscode.l10n.t("Open file using SparkIDE's standard text/binary editor?")}</a>
 	</div>
 	<div class="git-lfs-info">
 		<p>${vscode.l10n.t("The image is stored with Git LFS and is not available for preview.")}</p>

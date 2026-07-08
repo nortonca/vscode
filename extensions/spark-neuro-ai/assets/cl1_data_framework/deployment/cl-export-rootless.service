@@ -1,0 +1,16 @@
+[Unit]
+Description=Rootless CL1 native HDF5 collector/exporter
+After=default.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/cl-export
+Environment=PYTHONUNBUFFERED=1
+ExecStart=%h/cl-export/cl1_data_framework/deployment/rootless_runner.sh loop
+Restart=always
+RestartSec=30
+StandardOutput=append:%h/cl-export/logs/rootless_systemd.log
+StandardError=append:%h/cl-export/logs/rootless_systemd.log
+
+[Install]
+WantedBy=default.target

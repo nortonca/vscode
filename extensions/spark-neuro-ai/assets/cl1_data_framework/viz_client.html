@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CL1-SIM · MEA Activity</title>
+<style>
+  :root{
+    --bg:#0a0c0a; --panel:#0e120d; --panel2:#121712; --line:#1d251b;
+    --green:#36e06b; --green2:#22c55e; --green-dim:#1f7a3f; --amber:#f5c451;
+    --text:#c9d3c9; --muted:#6f7e6f; --muted2:#47513f;
+    --blue:#5b8cff;
+    --edge-pad:4px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:13px;-webkit-font-smoothing:antialiased}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  #app{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:0;overflow:hidden}
+
+  header{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:9px;padding:8px 0 6px;position:relative}
+  .dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 8px var(--green);animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+  header .id{font-family:ui-monospace,monospace;letter-spacing:2px;font-size:15px;color:#e7efe7}
+  header .badge{position:absolute;right:16px;top:9px;font-size:10px;letter-spacing:1px;padding:3px 8px;border:1px solid var(--green-dim);
+    border-radius:4px;color:var(--green);text-transform:uppercase}
+  header .conn{position:absolute;left:var(--edge-pad);top:11px;font-size:10px;color:var(--muted)}
+
+  .sourcebar{flex:0 0 auto;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:7px var(--edge-pad) 8px;border-top:1px solid #10170f;border-bottom:1px solid var(--line)}
+  .source-btn{height:30px;background:#0c0f0c;border:1px solid var(--line);border-radius:6px;color:var(--text);cursor:pointer;font-size:12px;font-weight:650}
+  .source-btn:hover{border-color:var(--green-dim);color:#eaf2ea}
+  .source-btn.on{color:var(--green);border-color:var(--green-dim);background:#0d190f}
+  .tabs{flex:0 0 auto;display:flex;justify-content:center;gap:20px;padding:7px 0 3px}
+  .tabs a{color:var(--muted);cursor:pointer;padding:3px 4px;border-bottom:2px solid transparent;font-size:12px;text-decoration:none}
+  .tabs a.on{color:#dfeadf;border-bottom-color:#dfeadf}
+
+  .subtabs{flex:0 0 auto;display:flex;justify-content:center;gap:20px;padding:6px 0 3px}
+  .subtabs a{color:var(--muted);cursor:pointer;padding:3px 4px;border-bottom:2px solid transparent;font-size:12px}
+  .subtabs a.on{color:#dfeadf;border-bottom-color:#dfeadf}
+
+  .controls{flex:0 0 auto;display:flex;align-items:center;gap:18px;padding:7px var(--edge-pad);flex-wrap:wrap;font-size:12px}
+  .controls label{display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none;color:var(--text)}
+  .controls .rng{display:flex;align-items:center;gap:8px}
+  .controls input[type=number]{width:66px;background:#0c0f0c;border:1px solid var(--line);color:var(--text);
+    border-radius:5px;padding:4px 6px;font-family:ui-monospace,monospace}
+  .controls input[type=range]{accent-color:var(--green2)}
+  .btn{background:#0c0f0c;border:1px solid var(--line);color:var(--text);border-radius:6px;padding:5px 12px;cursor:pointer;font-size:12px}
+  .btn:hover{border-color:var(--green-dim);color:#eaf2ea}
+  .btn.rec{color:var(--amber);border-color:#4a3f1c}
+  .spacer{flex:1}
+
+  main{flex:1 1 auto;position:relative;min-height:0}
+  canvas{display:block;width:100%;height:100%}
+  #tooltip{position:absolute;pointer-events:none;background:#0c110c;border:1px solid var(--line);border-radius:5px;
+    padding:3px 8px;font-family:ui-monospace,monospace;font-size:11px;color:#dfeadf;opacity:0;transition:opacity .1s;white-space:nowrap;z-index:5}
+
+  .statbar{flex:0 0 auto;display:flex;gap:0;border-top:1px solid var(--line);background:var(--panel)}
+  .statbar .s{padding:7px 14px;border-right:1px solid var(--line);display:flex;flex-direction:column;gap:1px}
+  .statbar .s .k{font-size:9px;letter-spacing:.5px;color:var(--muted);text-transform:uppercase}
+  .statbar .s .v{font-family:ui-monospace,monospace;font-size:13px;color:#e7efe7}
+  .statbar .v.real{color:var(--green)} .statbar .v.syn{color:var(--blue)} .statbar .v.stim{color:var(--amber)}
+
+  /* dashboard */
+  #dash{display:none;padding:22px;gap:18px;overflow:auto;height:100%}
+  #dash.on{display:block}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1080px;margin:0 auto}
+  .card{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:18px 20px;min-height:190px}
+  .card.tint{background:linear-gradient(180deg,#111a12,#0e120d)}
+  .card .ic{width:34px;height:34px;border-radius:9px;background:#0c0f0c;border:1px solid var(--line);display:flex;align-items:center;justify-content:center;margin-bottom:14px;font-size:16px}
+  .card h3{margin:0;font-size:16px;color:#eaf2ea;font-weight:600}
+  .card .sub{color:var(--muted);font-size:11px;margin:2px 0 14px}
+  .row{display:flex;justify-content:space-between;margin:9px 0;font-size:12px}
+  .row .k{color:var(--muted)} .row .val{font-family:ui-monospace,monospace;color:#e7efe7}
+  .grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;max-width:1080px;margin:16px auto 0}
+  .meawrap{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px}
+  .meawrap h4{margin:0 0 10px;font-size:12px;color:var(--muted);font-weight:500;letter-spacing:.5px;text-transform:uppercase}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <span class="conn mono" id="conn">connecting…</span>
+    <span class="dot"></span><span class="id" id="devid">CL1-SIM</span>
+    <span class="badge" id="modebadge">synthetic</span>
+  </header>
+  <div class="sourcebar" role="group" aria-label="CL1 visualizer data source">
+    <button class="source-btn on" id="srcLocal" type="button">Local Synthetic</button>
+    <button class="source-btn" id="srcCos" type="button">COS Synthetic</button>
+    <button class="source-btn" id="srcReal" type="button">Real CL1</button>
+  </div>
+  <div class="tabs">
+    <a data-tab="dashboard">Dashboard</a>
+    <a class="on" data-tab="activity">Activity</a>
+  </div>
+
+  <div id="activity" style="display:flex;flex-direction:column;flex:1;min-height:0">
+    <div class="subtabs">
+      <a class="on" data-view="signal">Signal</a>
+      <a data-view="spikes">Spikes</a>
+    </div>
+    <div class="controls">
+      <label><input type="checkbox" id="c3d" checked> 3D</label>
+      <label><input type="checkbox" id="cstim" checked> Click to Stimulate</label>
+      <span class="rng">Visible Range: ±
+        <input type="number" id="rngv" value="100" min="20" max="500" step="1"><span style="opacity:.45;margin-left:-2px">✎</span> µV
+        <input type="range" id="rngs" min="20" max="500" value="100" style="width:150px">
+      </span>
+      <span class="spacer"></span>
+      <button class="btn" id="btnreset">Reset</button>
+      <button class="btn" id="btnpause">Pause</button>
+      <button class="btn" id="btnrec">● Record</button>
+    </div>
+    <main>
+      <canvas id="scope"></canvas>
+      <div id="tooltip" class="mono"></div>
+    </main>
+    <div class="statbar">
+      <div class="s"><span class="k">Clock</span><span class="v" id="s_clock">0.0s</span></div>
+      <div class="s"><span class="k">Active ch</span><span class="v" id="s_active">0 / 64</span></div>
+      <div class="s"><span class="k">Pop. rate</span><span class="v" id="s_rate">0 Hz</span></div>
+      <div class="s"><span class="k">Real spikes</span><span class="v real" id="s_real">0</span></div>
+      <div class="s"><span class="k">Synthetic</span><span class="v syn" id="s_syn">0</span></div>
+      <div class="s"><span class="k">Stims sent</span><span class="v stim" id="s_stim">0</span></div>
+      <div class="s"><span class="k">Source</span><span class="v" id="s_src">synthetic</span></div>
+    </div>
+  </div>
+
+  <div id="dash">
+    <div class="cards">
+      <div class="card tint"><div class="ic">🫀</div><h3>Vitals</h3><div class="sub">simulated environment</div>
+        <div class="row"><span class="k">Temperature</span><span class="val">37.00 °C</span></div>
+        <div class="row"><span class="k">Carbon Dioxide</span><span class="val">5.00 %</span></div>
+        <div class="row"><span class="k">Oxygen</span><span class="val">20.00 %</span></div>
+      </div>
+      <div class="card tint"><div class="ic">🌀</div><h3>Pump Speed</h3><div class="sub">uL/min</div>
+        <div class="row"><span class="k">MEA</span><span class="val">20</span></div>
+        <div class="row"><span class="k">Gas</span><span class="val">500</span></div>
+        <div class="row"><span class="k">Reservoir</span><span class="val">0</span></div>
+      </div>
+      <div class="card"><div class="ic">🖥️</div><h3>System</h3><div class="sub" id="d_ver">cl1-sim</div>
+        <div class="row"><span class="k">Source</span><span class="val" id="d_src">synthetic</span></div>
+        <div class="row"><span class="k">Session</span><span class="val" id="d_up">0s</span></div>
+        <div class="row"><span class="k">Channels</span><span class="val" id="d_ch">64</span></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="meawrap"><h4>MEA · firing-rate heatmap</h4><canvas id="mea" style="width:100%;height:320px"></canvas></div>
+      <div class="card"><div class="ic">🧬</div><h3>Data Assurance</h3><div class="sub">provenance of the served stream</div>
+        <div class="row"><span class="k">Real spikes (replay)</span><span class="val" id="d_real" style="color:var(--green)">0</span></div>
+        <div class="row"><span class="k">Synthetic (augment)</span><span class="val" id="d_syn" style="color:var(--blue)">0</span></div>
+        <div class="row"><span class="k">Stims injected</span><span class="val" id="d_stim" style="color:var(--amber)">0</span></div>
+        <div class="row"><span class="k">Active channels</span><span class="val" id="d_active">0</span></div>
+        <div class="row"><span class="k">Population rate</span><span class="val" id="d_rate">0 Hz</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+// API base is same-origin by default; a VS Code webview (or any embed) can set
+// window.CL1_API_BASE = 'http://127.0.0.1:<port>' before this script to point at the backend.
+const API_BASE = (window.CL1_API_BASE || '');
+const G = 8, RESERVED = new Set([0,4,7,56,63]);
+const canvas = document.getElementById('scope'), ctx = canvas.getContext('2d');
+const mea = document.getElementById('mea'), mctx = mea.getContext('2d');
+const tip = document.getElementById('tooltip');
+let dpr = Math.max(1, window.devicePixelRatio||1);
+
+const S = {
+  snap:null, snapPerf:0, windowMs:2500, chan:64,
+  view:'signal', tab:'activity', is3d:true, clickStim:true, range:100,
+  paused:false, tiles:[], flash:{}, hoverCh:-1,
+};
+let sourceParentControlled = false;
+
+function setSourceStatus(status, fromParent){
+  if(fromParent) sourceParentControlled = true;
+  const clean = status === 'cos' || status === 'ssh' ? status : 'synthetic';
+  document.getElementById('srcLocal').classList.toggle('on', clean === 'synthetic');
+  document.getElementById('srcCos').classList.toggle('on', clean === 'cos');
+  document.getElementById('srcReal').classList.toggle('on', clean === 'ssh');
+}
+function requestSource(action){
+  if(window.parent && window.parent !== window){
+    window.parent.postMessage({source:'spark.cl1Viz',type:'sourceAction',action}, '*');
+  }
+}
+window.addEventListener('message', event=>{
+  const data = event.data || {};
+  if(data.type === 'sourceState') setSourceStatus(data.status, true);
+});
+
+function fit(c){ const r=c.getBoundingClientRect(); c.width=Math.max(2,r.width*dpr); c.height=Math.max(2,r.height*dpr); }
+function resize(){ dpr=Math.max(1,window.devicePixelRatio||1); fit(canvas); if(S.tab==='dashboard') fit(mea); }
+window.addEventListener('resize', resize);
+
+// ---- networking ----
+async function poll(){
+  try{
+    const r = await fetch(API_BASE+'/api/frame',{cache:'no-store'});
+    S.snap = await r.json(); S.snapPerf = performance.now();
+    S.windowMs = S.snap.window_ms; S.chan = S.snap.channel_count;
+    const mode=S.snap.mode;
+    document.getElementById('conn').textContent = mode==='model'?'live · model (COS-fit)':mode==='corpus'?'live · real data (COS)':'live · synthetic';
+    document.getElementById('modebadge').textContent = mode==='model'?'MODEL · FIT FROM COS':mode==='corpus'?'REAL · COS REPLAY':'SYNTHETIC';
+    if(!sourceParentControlled) setSourceStatus(mode==='synthetic' ? 'synthetic' : 'cos', false);
+    document.getElementById('devid').textContent = S.snap.device_id||'CL1-SIM';
+    S.paused = S.snap.paused;
+    document.getElementById('btnpause').textContent = S.paused?'Resume':'Pause';
+  }catch(e){ document.getElementById('conn').textContent='disconnected'; }
+}
+setInterval(poll, 100); poll();
+
+async function post(path, body){ try{ await fetch(API_BASE+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})}); }catch(e){} }
+
+// ---- deterministic per-channel noise (smooth grass) ----
+function noise(ch, tMs, amp){
+  const p = ch*1.7;
+  return amp*(0.4*Math.sin(tMs*0.11+p)+0.26*Math.sin(tMs*0.29+p*1.7)+0.2*Math.sin(tMs*0.74+p*2.3)
+    +0.16*Math.sin(tMs*1.7+p*0.6)+0.12*Math.sin(tMs*3.3+p*2.9)+0.09*Math.sin(tMs*6.1+p*1.3));
+}
+// biphasic spike deflection shape (down then up), x in ms from spike
+function spikeShape(dx){ const w=1.6; const u=dx/w; if(Math.abs(u)>3) return 0; return -u*Math.exp(-u*u)*2.2; }
+
+function renderNow(){ return S.snap ? S.snap.clock_ms + (performance.now()-S.snapPerf) : 0; }
+
+// ---- SIGNAL (true perspective-projected MEA plane, like CL1) ----
+const P3 = {pitch:0.98, yaw:0.0, cam:6.0, scale:0.62};  // yaw:0 -> faces forward (symmetric 1-point perspective)
+function lerp2(a,b,t){ return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t]; }
+// tile-local coords -> screen. fx: 0=left,1=right (time within a row). fy: 0=top,1=bottom.
+function tp(T,fx,fy){ const top=lerp2(T.tl,T.tr,fx), bot=lerp2(T.bl,T.br,fx); return lerp2(top,bot,fy); }
+const ROWS=8;   // historical rows per square; the most recent prints at the bottom
+function proj0(gx, gz){
+  // project a plane point (gx = column axis, gz = row/depth) to raw 2D (unfitted).
+  const cyaw=Math.cos(P3.yaw), syaw=Math.sin(P3.yaw), cp=Math.cos(P3.pitch), sp=Math.sin(P3.pitch);
+  const X=gx*P3.scale, Z=gz*P3.scale;
+  const x1 =  X*cyaw + Z*syaw;      // yaw about vertical
+  const z1 = -X*syaw + Z*cyaw;
+  const y2 = -z1*sp;                // pitch tilts the plane back
+  const z2 =  z1*cp + P3.cam;       // perspective divide
+  return [ x1*1000/z2, y2*1000/z2 ];
+}
+function tiles3d(W,H){
+  const raw=[]; const ins=0.08;
+  for(let r=0;r<G;r++)for(let c=0;c<G;c++){
+    const xL=c-4+ins, xR=c-3-ins, zB=(3.5-r)+0.5-ins, zF=(3.5-r)-0.5+ins; // zB back/far/top, zF front/near/bottom
+    raw.push({ch:r*G+c, tl:proj0(xL,zB), tr:proj0(xR,zB), bl:proj0(xL,zF), br:proj0(xR,zF)});
+  }
+  // Fit the projected plane to the available canvas. The CL1 tray is naturally tall in
+  // perspective; independent x/y fit avoids wasting a large empty side gutter.
+  let minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9;
+  for(const t of raw) for(const k of ['tl','tr','bl','br']){ const p=t[k];
+    if(p[0]<minx)minx=p[0]; if(p[0]>maxx)maxx=p[0]; if(p[1]<miny)miny=p[1]; if(p[1]>maxy)maxy=p[1]; }
+  const padX=Math.max(2*dpr,W*0.004), padY=H*0.02;
+  const sx=(W-2*padX)/(maxx-minx), sy=(H-2*padY)/(maxy-miny);
+  const ox=padX-minx*sx, oy=padY-miny*sy;
+  const fit=p=>[p[0]*sx+ox,p[1]*sy+oy];
+  return raw.map(t=>({ch:t.ch, tl:fit(t.tl), tr:fit(t.tr), bl:fit(t.bl), br:fit(t.br)}));
+}
+function flatLayout(W,H){
+  const tiles=[]; const m=Math.min(W,H)*0.03, gw=W-2*m, gh=H-2*m, tw=gw/G, th=gh/G, p=tw*0.06;
+  for(let r=0;r<G;r++)for(let c=0;c<G;c++){
+    const x=m+c*tw+p, y=m+r*th+p, w=tw-2*p, h=th-2*p;
+    tiles.push({ch:r*G+c, tl:[x,y], tr:[x+w,y], bl:[x,y+h], br:[x+w,y+h]});
+  }
+  return tiles;
+}
+function quadPath(T){ ctx.beginPath(); ctx.moveTo(T.tl[0],T.tl[1]); ctx.lineTo(T.tr[0],T.tr[1]); ctx.lineTo(T.br[0],T.br[1]); ctx.lineTo(T.bl[0],T.bl[1]); ctx.closePath(); }
+function hash1(x){ const s=Math.sin(x)*43758.5453; return s-Math.floor(s); }
+function envAmp(ch, tt){ // per-column raw-noise envelope height (scrolls with time)
+  const q=Math.floor(tt*3.0);
+  const r1=hash1(ch*12.9+q*2.13), r2=hash1(ch*4.7+q*7.31+2.0);
+  return 0.14 + 0.5*r1*r1 + 0.22*r2;
+}
+// A lollipop marker placed in a history ROW. fx = horizontal (time within the row);
+// rowTop = the row's top edge as a tile fraction (0..1). The ring sits just below the
+// row top and its stem drops toward the front of the row. It ENTERS (grows in) over
+// ~160 ms. kind 'spike' -> hollow GREEN ring; kind 'stim' -> CYAN DIAMOND.
+function drawLollipop(T, fx, rowTop, age, kind){
+  const rh=1/ROWS, e=Math.min(1,Math.max(0,age)/160);
+  const ring=tp(T,fx,rowTop+rh*0.18);
+  const stemEnd=tp(T,fx,rowTop+rh*(0.18+0.7*e));
+  const r=(kind==='stim'?3.0:2.1)*dpr*(0.5+0.5*e);
+  const col=kind==='stim'?'56,214,240':'74,240,122';
+  ctx.strokeStyle=`rgba(${col},0.92)`; ctx.lineWidth=1.4*dpr;
+  ctx.beginPath(); ctx.moveTo(ring[0],ring[1]); ctx.lineTo(stemEnd[0],stemEnd[1]); ctx.stroke();
+  if(kind==='stim'){                                  // cyan diamond
+    ctx.beginPath(); ctx.moveTo(ring[0],ring[1]-r); ctx.lineTo(ring[0]+r,ring[1]);
+    ctx.lineTo(ring[0],ring[1]+r); ctx.lineTo(ring[0]-r,ring[1]); ctx.closePath();
+    ctx.lineWidth=1.7*dpr; ctx.stroke();
+  } else {                                            // hollow green ring
+    ctx.beginPath(); ctx.arc(ring[0],ring[1],r,0,7); ctx.lineWidth=1.5*dpr; ctx.stroke();
+  }
+}
+// THE ELECTRODE SQUARE loads its uV trace LEFT->RIGHT like a scope sweep. Time is
+// the horizontal axis; a bright cursor sweeps across drawing the trace, and each
+// column fades as the cursor comes back around to overwrite it. Spikes drop a
+// green ring where the sweep crossed them, entering (growing in) as it passes.
+// THE ELECTRODE SQUARE = 8 HISTORY ROWS. Each row is one completed left->right sweep
+// of this electrode's uV. The MOST RECENT row prints at the BOTTOM and is still
+// loading left->right (bright cursor); older rows sit above it and shift up as each
+// new row completes. Spikes drop a green ring in the row/column where they occurred.
+function drawSquareWave(T, cd, rate, now, t0){
+  const active=rate>0, rh=1/ROWS;
+  const rowDur=S.windowMs/ROWS, p=Math.floor(now/rowDur), prog=(now/rowDur)-p;
+  const yOff=prog*rh;                             // rows slide up SMOOTHLY by the load progress
+  const wpx=Math.hypot(T.tr[0]-T.tl[0],T.tr[1]-T.tl[1]);
+  const N=Math.max(18,Math.min(90,Math.round(wpx/(1.7*dpr))));
+  ctx.save(); quadPath(T); ctx.clip();            // keep the sliding rows inside the square
+  for(let dr=0;dr<=ROWS;dr++){                     // dr:0 top(oldest) .. ROWS bottom(newest, rising in)
+    const s=p-(ROWS-dr), loading=(dr===ROWS), fyMid=(dr+0.55)*rh-yOff, amp=rh*0.4;
+    const recency=Math.max(0,Math.min(1,dr/ROWS));
+    ctx.beginPath();
+    for(let i=0;i<=N;i++){ const fx=i/N; if(loading&&fx>prog) break;
+      const a=envAmp(T.ch, s*rowDur+fx*rowDur);
+      const a0=tp(T,fx,fyMid-a*amp), a1=tp(T,fx,fyMid+a*amp);
+      ctx.moveTo(a0[0],a0[1]); ctx.lineTo(a1[0],a1[1]);
+    }
+    ctx.strokeStyle=`rgba(${active?146:130},${active?198:172},${138},${0.12+0.52*recency})`;
+    ctx.lineWidth=Math.max(1,1.0*dpr); ctx.stroke();
+  }
+  // loading cursor on the newest (rising) row
+  { const fyMid=(ROWS+0.55)*rh-yOff, a=tp(T,prog,fyMid-rh*0.4), b=tp(T,prog,fyMid+rh*0.4);
+    ctx.strokeStyle='rgba(214,255,224,0.8)'; ctx.lineWidth=1.4*dpr;
+    ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke(); }
+  if(cd) for(const st of cd.t){ const ss=Math.floor(st/rowDur), dr=ROWS-(p-ss);
+    if(dr<0||dr>ROWS) continue; const fx=(st/rowDur)-ss;
+    if(dr===ROWS && fx>prog) continue;
+    drawLollipop(T, fx, dr*rh-yOff, now-st, 'spike'); }
+  ctx.restore();
+}
+
+function drawSignal(){
+  const W=canvas.width, H=canvas.height; ctx.clearRect(0,0,W,H);
+  const tiles = S.is3d?tiles3d(W,H):flatLayout(W,H);
+  S.tiles = tiles;
+  const now = renderNow(), t0 = now - S.windowMs, range = S.range;
+  const chData = S.snap ? S.snap.channels : [];
+  for(const T of tiles){
+    const reserved = RESERVED.has(T.ch);
+    const cd = chData[T.ch]; const rate = cd?cd.rate:0;
+    quadPath(T);
+    ctx.fillStyle = reserved?'rgba(38,42,38,0.4)':(T.ch===S.hoverCh?'rgba(28,58,34,0.6)':'rgba(15,22,15,0.62)');
+    ctx.fill();
+    ctx.strokeStyle = reserved?'rgba(66,70,66,0.5)':'rgba(38,66,42,0.6)'; ctx.lineWidth=dpr; ctx.stroke();
+    if(reserved){ const cM=lerp2(lerp2(T.tl,T.tr,0.5),lerp2(T.bl,T.br,0.5),0.5);
+      ctx.fillStyle='rgba(120,128,120,0.5)'; ctx.font=`${8*dpr}px ui-monospace`; ctx.textAlign='center';
+      ctx.fillText('GND',cM[0],cM[1]+3*dpr); ctx.textAlign='left'; continue; }
+    drawSquareWave(T, cd, rate, now, t0);   // the 2D square's dense waveform (flat or tilted)
+    const f=S.flash[T.ch]; if(f){ const a=Math.max(0,1-(performance.now()-f)/600); if(a>0){ quadPath(T); ctx.strokeStyle=`rgba(245,196,81,${a})`; ctx.lineWidth=2*dpr; ctx.stroke(); } }
+  }
+  // stimulation you triggered -> a cyan DIAMOND in the row/column where it landed
+  if(S.snap){ const rowDur=S.windowMs/ROWS, p=Math.floor(now/rowDur), prog=(now/rowDur)-p, yOff=prog/ROWS;
+    for(const s of S.snap.stims){ const T=tiles[s.ch]; if(!T) continue;
+      const ss=Math.floor(s.t/rowDur), dr=ROWS-(p-ss); if(dr<0||dr>ROWS) continue;
+      const fx=(s.t/rowDur)-ss; if(dr===ROWS && fx>prog) continue;
+      drawLollipop(T, fx, dr/ROWS-yOff, now-s.t, 'stim'); } }
+}
+
+// ---- SPIKES (raster) ----
+function drawSpikes(){
+  const W=canvas.width,H=canvas.height; ctx.clearRect(0,0,W,H);
+  const now=renderNow(), t0=now-S.windowMs;
+  const left=44*dpr, top=10*dpr, gh=H-top-16*dpr, gw=W-left-70*dpr;
+  const chd=S.snap?S.snap.channels:[];
+  ctx.strokeStyle='rgba(40,60,44,0.4)'; ctx.lineWidth=dpr;
+  for(let ch=0;ch<S.chan;ch++){
+    const y=top+ch/S.chan*gh;
+    if(ch%8===0){ ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(left+gw,y);ctx.stroke();
+      ctx.fillStyle='var(--muted)';ctx.fillStyle='rgba(111,126,111,0.9)';ctx.font=`${9*dpr}px ui-monospace`;ctx.fillText('ch'+ch,4*dpr,y+8*dpr); }
+    const cd=chd[ch]; if(!cd) continue;
+    const reserved=RESERVED.has(ch);
+    for(const st of cd.t){ const fx=(st-t0)/S.windowMs; if(fx<0||fx>1)continue;
+      const x=left+fx*gw; const rec=1-Math.min(1,(now-st)/S.windowMs);
+      ctx.fillStyle=reserved?'rgba(90,96,90,0.5)':`rgba(60,230,110,${0.35+0.5*rec})`;
+      ctx.fillRect(x,y-1.4*dpr,1.6*dpr,3.4*dpr); }
+    // rate bar
+    const rb=Math.min(1,cd.rate/12);
+    ctx.fillStyle='rgba(54,224,107,0.55)'; ctx.fillRect(left+gw+8*dpr,y-1.5*dpr,rb*54*dpr,3*dpr);
+  }
+  ctx.fillStyle='rgba(111,126,111,0.9)';ctx.font=`${9*dpr}px ui-monospace`;
+  ctx.fillText('−'+(S.windowMs/1000).toFixed(1)+'s',left,H-4*dpr); ctx.fillText('now',left+gw-16*dpr,H-4*dpr);
+  ctx.fillText('rate',left+gw+8*dpr,top+8*dpr);
+}
+
+// ---- dashboard heatmap ----
+function drawMea(){
+  const W=mea.width,H=mea.height; mctx.clearRect(0,0,W,H);
+  const chd=S.snap?S.snap.channels:[]; const m=Math.min(W,H)*0.06; const tw=(W-2*m)/G, th=(H-2*m)/G;
+  for(let r=0;r<G;r++)for(let c=0;c<G;c++){ const ch=r*G+c; const cd=chd[ch]; const rate=cd?cd.rate:0;
+    const x=m+c*tw+tw/2, y=m+r*th+th/2, rad=Math.min(tw,th)*0.34;
+    const reserved=RESERVED.has(ch); const a=Math.min(1,rate/10);
+    mctx.beginPath();mctx.arc(x,y,rad,0,7);
+    mctx.fillStyle=reserved?'rgba(70,74,70,0.5)':`rgba(${30+a*30},${60+a*180},${40+a*70},${0.35+0.6*a})`;
+    mctx.fill(); mctx.strokeStyle='rgba(40,60,44,0.5)';mctx.lineWidth=1;mctx.stroke();
+  }
+}
+
+// ---- main loop ----
+function frame(){
+  if(S.tab==='activity'){ if(S.view==='signal') drawSignal(); else drawSpikes();
+    if(S.snap){ const st=S.snap.stats;
+      document.getElementById('s_clock').textContent=(S.snap.clock_ms/1000).toFixed(1)+'s';
+      document.getElementById('s_active').textContent=st.active_channels+' / '+S.chan;
+      document.getElementById('s_rate').textContent=st.total_rate_hz+' Hz';
+      document.getElementById('s_real').textContent=st.real_total.toLocaleString();
+      document.getElementById('s_syn').textContent=st.syn_total.toLocaleString();
+      document.getElementById('s_stim').textContent=st.stim_total;
+      document.getElementById('s_src').textContent=S.snap.mode;
+    }
+  } else { drawMea();
+    if(S.snap){ const st=S.snap.stats;
+      document.getElementById('d_src').textContent=S.snap.mode; document.getElementById('d_ch').textContent=S.chan;
+      document.getElementById('d_up').textContent=(S.snap.clock_ms/1000).toFixed(0)+'s';
+      document.getElementById('d_real').textContent=st.real_total.toLocaleString();
+      document.getElementById('d_syn').textContent=st.syn_total.toLocaleString();
+      document.getElementById('d_stim').textContent=st.stim_total;
+      document.getElementById('d_active').textContent=st.active_channels+' / '+S.chan;
+      document.getElementById('d_rate').textContent=st.total_rate_hz+' Hz';
+    }
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// ---- interaction ----
+function hitTile(mx,my){ for(let i=S.tiles.length-1;i>=0;i--){ const T=S.tiles[i];
+  const xs=[T.tl[0],T.tr[0],T.bl[0],T.br[0]], ys=[T.tl[1],T.tr[1],T.bl[1],T.br[1]];
+  if(mx>=Math.min(...xs)&&mx<=Math.max(...xs)&&my>=Math.min(...ys)&&my<=Math.max(...ys)) return T; } return null; }
+canvas.addEventListener('mousemove',e=>{
+  if(S.view!=='signal'){tip.style.opacity=0;S.hoverCh=-1;return;}
+  const r=canvas.getBoundingClientRect(); const mx=(e.clientX-r.left)*dpr,my=(e.clientY-r.top)*dpr;
+  const T=hitTile(mx,my); S.hoverCh=T?T.ch:-1;
+  if(T){ tip.style.opacity=1; tip.style.left=(e.clientX-r.left+12)+'px'; tip.style.top=(e.clientY-r.top+10)+'px';
+    tip.textContent='Channel '+T.ch+(RESERVED.has(T.ch)?' · GND':' · '+((S.snap&&S.snap.channels[T.ch])?S.snap.channels[T.ch].rate:0)+' Hz'); }
+  else tip.style.opacity=0;
+});
+canvas.addEventListener('mouseleave',()=>{tip.style.opacity=0;S.hoverCh=-1;});
+canvas.addEventListener('click',e=>{
+  if(S.view!=='signal'||!S.clickStim) return;
+  const r=canvas.getBoundingClientRect(); const T=hitTile((e.clientX-r.left)*dpr,(e.clientY-r.top)*dpr);
+  if(T&&!RESERVED.has(T.ch)){ S.flash[T.ch]=performance.now(); post('/api/stim',{channel:T.ch,amplitude_uA:0.25}); }
+});
+
+// controls
+document.getElementById('c3d').onchange=e=>S.is3d=e.target.checked;
+document.getElementById('cstim').onchange=e=>S.clickStim=e.target.checked;
+const rv=document.getElementById('rngv'), rs=document.getElementById('rngs');
+function setRange(v){ v=Math.max(20,Math.min(500,+v||100)); S.range=v; rv.value=v; rs.value=v; }
+rv.oninput=e=>setRange(e.target.value); rs.oninput=e=>setRange(e.target.value);
+document.getElementById('btnreset').onclick=()=>post('/api/control',{action:'reset'});
+document.getElementById('btnpause').onclick=()=>post('/api/control',{action:S.paused?'resume':'pause'});
+document.getElementById('btnrec').onclick=e=>{ e.target.classList.toggle('rec'); };
+document.getElementById('srcLocal').onclick=()=>{ setSourceStatus('synthetic', true); requestSource('useSynthetic'); };
+document.getElementById('srcCos').onclick=()=>{ setSourceStatus('cos', true); requestSource('pullCos'); };
+document.getElementById('srcReal').onclick=()=>{ setSourceStatus('ssh', true); requestSource('connectSsh'); };
+
+function setTab(tab){
+  S.tab = tab === 'dashboard' ? 'dashboard' : 'activity';
+  document.querySelectorAll('.tabs a[data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab===S.tab));
+  document.getElementById('activity').style.display=S.tab==='activity'?'flex':'none';
+  document.getElementById('dash').classList.toggle('on',S.tab==='dashboard');
+  resize();
+}
+document.querySelectorAll('.tabs a[data-tab]').forEach(a=>a.onclick=()=>setTab(a.dataset.tab));
+document.querySelectorAll('.subtabs a').forEach(a=>a.onclick=()=>{
+  S.view=a.dataset.view; document.querySelectorAll('.subtabs a').forEach(x=>x.classList.toggle('on',x===a));
+});
+setTab('activity');
+resize();
+</script>
+</body>
+</html>

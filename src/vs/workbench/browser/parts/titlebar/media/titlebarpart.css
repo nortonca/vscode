@@ -410,6 +410,102 @@
 	display: none;
 }
 
+/* Bio LLM Studio: persistent upper-right launch controls for the agent and CL1 visualizer. */
+.monaco-workbench .part.titlebar > .titlebar-container > .titlebar-right > .bio-studio-titlebar-launcher {
+	z-index: 2500;
+	-webkit-app-region: no-drag;
+	display: flex;
+	align-items: center;
+	gap: 4px;
+	height: 28px;
+	margin: 0 10px 0 auto;
+	padding: 3px;
+	box-sizing: border-box;
+	border: 1px solid rgba(228, 235, 232, 0.13);
+	border-radius: 999px;
+	background: rgba(17, 20, 24, 0.72);
+	box-shadow: 0 12px 32px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+	backdrop-filter: blur(18px) saturate(1.18);
+	-webkit-backdrop-filter: blur(18px) saturate(1.18);
+	color: var(--vscode-titleBar-activeForeground, #f3f0e8);
+}
+
+.monaco-workbench .part.titlebar.inactive > .titlebar-container > .titlebar-right > .bio-studio-titlebar-launcher {
+	color: var(--vscode-titleBar-inactiveForeground, #b7c0bf);
+	opacity: 0.72;
+}
+
+.monaco-workbench .part.titlebar > .titlebar-container > .titlebar-right > .bio-studio-titlebar-launcher .bio-studio-titlebar-button {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 5px;
+	height: 22px;
+	min-width: 34px;
+	padding: 0 10px;
+	border: 0;
+	border-radius: 999px;
+	background: transparent;
+	color: inherit;
+	font-family: var(--vscode-font-family), -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+	font-size: 11px;
+	font-weight: 600;
+	letter-spacing: 0;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.monaco-workbench .part.titlebar > .titlebar-container > .titlebar-right > .bio-studio-titlebar-launcher .bio-studio-titlebar-button:hover {
+	background: rgba(142, 194, 173, 0.16);
+	color: #f3f0e8;
+}
+
+.monaco-workbench .part.titlebar > .titlebar-container > .titlebar-right > .bio-studio-titlebar-launcher .bio-studio-titlebar-button:focus-visible {
+	outline: 1px solid var(--vscode-focusBorder, #7ab7a5);
+	outline-offset: 1px;
+}
+
+.monaco-workbench .part.titlebar > .titlebar-container > .titlebar-right > .bio-studio-titlebar-launcher .bio-lucide {
+	display: inline-block;
+	width: 14px;
+	height: 14px;
+	flex: 0 0 auto;
+	color: #9bd8c4;
+	background-color: currentColor;
+	-webkit-mask-repeat: no-repeat;
+	-webkit-mask-position: center;
+	-webkit-mask-size: contain;
+	mask-repeat: no-repeat;
+	mask-position: center;
+	mask-size: contain;
+}
+
+.monaco-workbench .part.titlebar > .titlebar-container > .titlebar-right > .bio-studio-titlebar-launcher .bio-lucide-bot {
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 8V4H8'/%3E%3Crect width='16' height='12' x='4' y='8' rx='3'/%3E%3Cpath d='M2 14h2'/%3E%3Cpath d='M20 14h2'/%3E%3Cpath d='M15 13v2'/%3E%3Cpath d='M9 13v2'/%3E%3C/svg%3E");
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 8V4H8'/%3E%3Crect width='16' height='12' x='4' y='8' rx='3'/%3E%3Cpath d='M2 14h2'/%3E%3Cpath d='M20 14h2'/%3E%3Cpath d='M15 13v2'/%3E%3Cpath d='M9 13v2'/%3E%3C/svg%3E");
+}
+
+.monaco-workbench .part.titlebar > .titlebar-container > .titlebar-right > .bio-studio-titlebar-launcher .bio-lucide-activity {
+	-webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 12h-4l-3 9L9 3l-3 9H2'/%3E%3C/svg%3E");
+	mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M22 12h-4l-3 9L9 3l-3 9H2'/%3E%3C/svg%3E");
+}
+
+.monaco-workbench .part.titlebar > .titlebar-container > .titlebar-right > .bio-studio-titlebar-launcher .bio-studio-titlebar-cl1 .bio-lucide {
+	color: #8bb8d8;
+}
+
+@media (max-width: 900px) {
+	.monaco-workbench .part.titlebar > .titlebar-container > .titlebar-right > .bio-studio-titlebar-launcher .bio-studio-titlebar-label {
+		display: none;
+	}
+
+	.monaco-workbench .part.titlebar > .titlebar-container > .titlebar-right > .bio-studio-titlebar-launcher .bio-studio-titlebar-button {
+		width: 24px;
+		min-width: 24px;
+		padding: 0;
+	}
+}
+
 /* Action Tool Bar Controls */
 .monaco-workbench .part.titlebar > .titlebar-container > .titlebar-right > .action-toolbar-container {
 	display: none;

@@ -1,0 +1,491 @@
+{
+  "name": "spark-neural-console",
+  "displayName": "Bio LLM Studio",
+  "description": "Agentic coding and Bio LLM research workflows with optional hands-free Neurosity approval.",
+  "version": "0.1.0",
+  "publisher": "spark",
+  "license": "MIT",
+  "packageManager": "pnpm@10.26.0",
+  "engines": {
+    "vscode": "^1.101.0"
+  },
+  "categories": [
+    "AI",
+    "Other"
+  ],
+  "main": "./dist/extension.js",
+  "icon": "assets/spark-logo.png",
+  "activationEvents": [
+    "onStartupFinished",
+    "onView:spark.chatView",
+    "onCommand:spark.ask",
+    "onCommand:spark.editSelection",
+    "onCommand:spark.explainSelection",
+    "onCommand:spark.openBrowser",
+    "onCommand:spark.openLocalApp",
+    "onCommand:spark.acceptPrompt",
+    "onCommand:spark.rejectPrompt",
+    "onCommand:spark.setProvider",
+    "onCommand:spark.setPalette",
+    "onCommand:spark.setApiKey",
+    "onCommand:spark.openPanel",
+    "onCommand:spark.refreshRepoIndex",
+    "onCommand:spark.openNeuralVisualizer",
+    "onCommand:spark.connectCl1",
+    "onCommand:spark.configureNeurosity",
+    "onCommand:spark.startNeurosity",
+    "onCommand:spark.stopNeurosity",
+    "onCommand:spark.simulateEyebrowAccept"
+  ],
+  "scripts": {
+    "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\"",
+    "compile": "tsc -p ./ --noEmit",
+    "package": "node esbuild.mjs",
+    "build": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\" && tsc -p ./ --noEmit && node esbuild.mjs"
+  },
+  "devDependencies": {
+    "@neurosity/sdk": "^7.3.1",
+    "@opencode-ai/sdk": "1.17.14",
+    "@types/node": "^20.19.0",
+    "@types/vscode": "1.101.0",
+    "ai": "7.0.16",
+    "esbuild": "^0.28.1",
+    "typescript": "^5.8.3",
+    "zod": "4.4.3"
+  },
+  "contributes": {
+    "viewsContainers": {
+      "secondarySidebar": [
+        {
+          "id": "spark",
+          "title": "Bio LLM",
+          "icon": "assets/spark-logo.png"
+        }
+      ]
+    },
+    "views": {
+      "spark": [
+        {
+          "id": "spark.chatView",
+          "name": "Bio LLM",
+          "type": "webview"
+        }
+      ]
+    },
+    "themes": [
+      {
+        "label": "Bio Atlas Graphite",
+        "uiTheme": "vs-dark",
+        "path": "./themes/biollm-cyberpunk-color-theme.json"
+      },
+      {
+        "label": "Bio Atlas Moss",
+        "uiTheme": "vs-dark",
+        "path": "./themes/biollm-neurogreen-color-theme.json"
+      },
+      {
+        "label": "Bio Atlas Signal",
+        "uiTheme": "vs-dark",
+        "path": "./themes/biollm-plasma-color-theme.json"
+      },
+      {
+        "label": "Bio Atlas Clinical",
+        "uiTheme": "vs-dark",
+        "path": "./themes/biollm-clinical-dark-color-theme.json"
+      },
+      {
+        "label": "Bio Atlas Paper",
+        "uiTheme": "vs",
+        "path": "./themes/biollm-paper-color-theme.json"
+      }
+    ],
+    "configurationDefaults": {
+      "workbench.colorTheme": "Bio Atlas Graphite",
+      "workbench.startupEditor": "none",
+      "workbench.activityBar.location": "default",
+      "workbench.activityBar.compact": false,
+      "window.commandCenter": true,
+      "workbench.layoutControl.enabled": false,
+      "workbench.panel.showLabels": true,
+      "workbench.sideBar.location": "left",
+      "workbench.secondarySideBar.defaultVisibility": "visible"
+    },
+    "commands": [
+      {
+        "command": "spark.ask",
+        "title": "Bio LLM: Ask"
+      },
+      {
+        "command": "spark.editSelection",
+        "title": "Bio LLM: Edit Selection"
+      },
+      {
+        "command": "spark.explainSelection",
+        "title": "Bio LLM: Explain Selection"
+      },
+      {
+        "command": "spark.openBrowser",
+        "title": "Bio LLM: Open Browser"
+      },
+      {
+        "command": "spark.openLocalApp",
+        "title": "Bio LLM: Open Local Web App"
+      },
+      {
+        "command": "spark.acceptPrompt",
+        "title": "Bio LLM: Approve Pending Task"
+      },
+      {
+        "command": "spark.rejectPrompt",
+        "title": "Bio LLM: Reject Pending Edit"
+      },
+      {
+        "command": "spark.setProvider",
+        "title": "Bio LLM: Select AI Gateway Model"
+      },
+      {
+        "command": "spark.setPalette",
+        "title": "Bio LLM: Select Palette"
+      },
+      {
+        "command": "spark.setApiKey",
+        "title": "Bio LLM: Set AI Gateway Access Key"
+      },
+      {
+        "command": "spark.toggleResearch",
+        "title": "Bio LLM: Toggle Deep Research (Watson Discovery + OpenAlex)"
+      },
+      {
+        "command": "spark.toggleCl1Context",
+        "title": "Bio LLM: Toggle CL1 Context (agent knows the active neural source + EEG)"
+      },
+      {
+        "command": "spark.openPanel",
+        "title": "Bio LLM: Open Panel"
+      },
+      {
+        "command": "spark.openNeuralVisualizer",
+        "title": "Bio LLM: Open CL1 Neural Visualizer",
+        "icon": "$(pulse)"
+      },
+      {
+        "command": "spark.refreshRepoIndex",
+        "title": "Bio LLM: Rebuild Codebase Index Summary"
+      },
+      {
+        "command": "spark.connectCl1",
+        "title": "Bio LLM: Connect to CL1 Wetware Hardware"
+      },
+      {
+        "command": "spark.runAgent",
+        "title": "Bio LLM: Run Coding Agent"
+      },
+      {
+        "command": "spark.stopAgent",
+        "title": "Bio LLM: Stop Agent"
+      },
+      {
+        "command": "spark.configureNeurosity",
+        "title": "Bio LLM: Configure Neurosity"
+      },
+      {
+        "command": "spark.startNeurosity",
+        "title": "Bio LLM: Start Mind Approval"
+      },
+      {
+        "command": "spark.stopNeurosity",
+        "title": "Bio LLM: Stop Mind Approval"
+      },
+      {
+        "command": "spark.simulateEyebrowAccept",
+        "title": "Bio LLM: Simulate Mind Approval"
+      },
+      {
+        "command": "spark.setCosCredentials",
+        "title": "Bio LLM: Set IBM COS Credentials"
+      },
+      {
+        "command": "spark.pullCl1Corpus",
+        "title": "Bio LLM: Download & Fit CL1 Corpus (Advanced, needs Python)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "spark.openNeuralVisualizer",
+          "when": "view == spark.chatView",
+          "group": "navigation@1"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "spark.editSelection",
+          "group": "navigation@spark"
+        },
+        {
+          "command": "spark.explainSelection",
+          "group": "navigation@spark"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "spark.acceptPrompt",
+          "when": "spark.hasPendingPrompt"
+        },
+        {
+          "command": "spark.rejectPrompt",
+          "when": "spark.hasPendingPrompt"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "spark.acceptPrompt",
+        "key": "ctrl+alt+enter",
+        "mac": "cmd+alt+enter",
+        "when": "spark.hasPendingPrompt"
+      },
+      {
+        "command": "spark.rejectPrompt",
+        "key": "ctrl+alt+backspace",
+        "mac": "cmd+alt+backspace",
+        "when": "spark.hasPendingPrompt"
+      }
+    ],
+    "configuration": {
+      "title": "Bio LLM Studio",
+      "properties": {
+        "spark.provider": {
+          "type": "string",
+          "default": "openai",
+          "enum": [
+            "openai",
+            "anthropic",
+            "gemini",
+            "grok",
+            "together",
+            "openai-compatible"
+          ],
+          "enumDescriptions": [
+            "Legacy OpenAI direct API path.",
+            "Legacy Anthropic direct API path.",
+            "Legacy Google Gemini direct API path.",
+            "Legacy xAI Grok direct API path.",
+            "Legacy Together.ai direct API path.",
+            "Any OpenAI-compatible /v1/chat/completions endpoint"
+          ],
+          "description": "Legacy BYOK provider used only when spark.agent.runtime is set to legacy."
+        },
+        "spark.model": {
+          "type": "string",
+          "default": "anthropic/claude-sonnet-4.6",
+          "description": "Vercel AI Gateway model ID used by Bio LLM Studio."
+        },
+        "spark.codebase.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Ground Bio LLM Studio answers and task suggestions in an index of the open workspace codebase."
+        },
+        "spark.agent.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "When on, Send runs the autonomous coding agent (plan → act → observe) instead of a single reply."
+        },
+        "spark.agent.runtime": {
+          "type": "string",
+          "default": "opencode",
+          "enum": [
+            "opencode",
+            "legacy"
+          ],
+          "description": "Internal agent runtime. OpenCode is the primary runtime; legacy keeps the previous JSON tool loop available for fallback."
+        },
+        "spark.agent.inputMode": {
+          "type": "string",
+          "default": "keyboard",
+          "enum": [
+            "keyboard",
+            "eeg"
+          ],
+          "enumDescriptions": [
+            "Regular coding agent: type a request and press Enter.",
+            "EEG-augmented agent: use Neurosity Crown eyebrow raises for task selection and approvals."
+          ],
+          "description": "Visible Bio LLM Studio panel mode: regular keyboard agent or Neurosity EEG-augmented agent."
+        },
+        "spark.agent.mode": {
+          "type": "string",
+          "default": "default",
+          "enum": [
+            "plan",
+            "default",
+            "acceptEdits"
+          ],
+          "enumDescriptions": [
+            "Read-only: investigate and produce a plan; never modifies files.",
+            "Confirm every file change or command (via eyebrow raise or Approve).",
+            "Apply file edits automatically; still confirm new files and shell commands."
+          ],
+          "description": "How much the Bio LLM Studio agent does before asking for confirmation."
+        },
+        "spark.agent.maxTurns": {
+          "type": "number",
+          "default": 12,
+          "minimum": 1,
+          "maximum": 50,
+          "description": "Maximum tool steps the agent takes per run."
+        },
+        "spark.cl1.sshHost": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "SSH host for your CL1 wetware device, e.g. `user@your-cl1-host`. Paste your machine link here — the CL1 Wetware card, Connect, and Copy actions use this. Leave blank to configure it later."
+        },
+        "spark.cl1.contextEnabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Give the coding/EEG agent CL1 context: the active neural data source (Local Sim, COS Synthetic, or a real CL1 device) and EEG input state. Toggle with the CL1 button next to Deep Research."
+        },
+        "spark.cos.endpointUrl": {
+          "type": "string",
+          "default": "https://s3.us-south.cloud-object-storage.appdomain.cloud",
+          "markdownDescription": "IBM Cloud Object Storage S3 endpoint for the CL1 recordings instance (e.g. `https://s3.us-south.cloud-object-storage.appdomain.cloud`). Matches `COS_ENDPOINT_URL` in the device's `deployment/env.example`."
+        },
+        "spark.cos.region": {
+          "type": "string",
+          "default": "us-south",
+          "description": "IBM COS region for the CL1 recordings instance (COS_REGION)."
+        },
+        "spark.cos.bucket": {
+          "type": "string",
+          "default": "cl1-real-recordings",
+          "markdownDescription": "IBM COS bucket holding CL1 recordings, with `real/` and `synthetic/` prefixes (COS_BUCKET)."
+        },
+        "spark.cos.prefix": {
+          "type": "string",
+          "default": "synthetic/",
+          "markdownDescription": "Object-key prefix to pull for the COS-fitted simulator. Use `synthetic/` for synthetic recordings or `real/` to fit dynamics from real recordings."
+        },
+        "spark.cos.downloadLimit": {
+          "type": "number",
+          "default": 12,
+          "minimum": 1,
+          "maximum": 500,
+          "description": "Maximum number of COS recordings to download when fitting the simulator (advanced Python corpus path only)."
+        },
+        "spark.cos.modelKey": {
+          "type": "string",
+          "default": "models/cl1_generative_model_v1.json",
+          "markdownDescription": "COS object key of the fitted BioLLM COR model (`cl1_generative_model_v1`) fetched at runtime. BioLLM COR loads this via embedded keys and falls back to the model bundled with the IDE."
+        },
+        "spark.watsonx.projectId": {
+          "type": "string",
+          "default": "",
+          "description": "IBM watsonx.ai project ID (required for the watsonx provider)."
+        },
+        "spark.watsonx.url": {
+          "type": "string",
+          "default": "https://us-south.ml.cloud.ibm.com",
+          "description": "IBM watsonx.ai region service URL."
+        },
+        "spark.watsonx.apiVersion": {
+          "type": "string",
+          "default": "2023-05-29",
+          "description": "IBM watsonx.ai REST API version date."
+        },
+        "spark.research.enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Ground answers in live OpenAlex scholarly sources (research-backed prompting)."
+        },
+        "spark.research.limit": {
+          "type": "number",
+          "default": 5,
+          "minimum": 1,
+          "maximum": 15,
+          "description": "Number of OpenAlex sources to inject into the prompt."
+        },
+        "spark.research.fromYear": {
+          "type": "number",
+          "default": 0,
+          "description": "Only use OpenAlex works published in or after this year (0 = no limit)."
+        },
+        "spark.palette": {
+          "type": "string",
+          "default": "cyberpunk",
+          "enum": [
+            "cyberpunk",
+            "neurogreen",
+            "plasma",
+            "clinical"
+          ],
+          "enumItemLabels": [
+            "Bio Atlas Graphite",
+            "Bio Atlas Moss",
+            "Bio Atlas Signal",
+            "Bio Atlas Clinical"
+          ],
+          "description": "Bio LLM Studio panel and workbench palette."
+        },
+        "spark.openAICompatibleBaseUrl": {
+          "type": "string",
+          "default": "http://localhost:11434/v1",
+          "description": "Legacy base URL for OpenAI-compatible providers."
+        },
+        "spark.context.maxChars": {
+          "type": "number",
+          "default": 24000,
+          "minimum": 2000,
+          "maximum": 200000,
+          "description": "Maximum characters of editor context sent to the active agent runtime."
+        },
+        "spark.neurosity.autoStart": {
+          "type": "boolean",
+          "default": false,
+          "description": "Start Neurosity mind approval when Bio LLM Studio activates."
+        },
+        "spark.neurosity.deviceId": {
+          "type": "string",
+          "default": "",
+          "description": "Optional Neurosity device id."
+        },
+        "spark.neurosity.kinesisLabel": {
+          "type": "string",
+          "default": "eyebrowRaise",
+          "description": "Trained Neurosity Kinesis label that approves the pending Bio LLM Studio task."
+        },
+        "spark.neurosity.rejectLabel": {
+          "type": "string",
+          "default": "",
+          "description": "Optional trained Kinesis label that rejects/declines the pending Bio LLM Studio action (e.g. jawClench)."
+        },
+        "spark.neurosity.probabilityThreshold": {
+          "type": "number",
+          "default": 0.7,
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Minimum Kinesis probability needed to accept (lower = more responsive eyebrow select)."
+        },
+        "spark.neurosity.browSensitivity": {
+          "type": "number",
+          "default": 1,
+          "minimum": 0.4,
+          "maximum": 2.4,
+          "description": "Eyebrow-raise detection sensitivity from raw EEG (higher = easier to trigger)."
+        },
+        "spark.neurosity.cooldownMs": {
+          "type": "number",
+          "default": 1800,
+          "minimum": 250,
+          "maximum": 30000,
+          "description": "Minimum time between eyebrow accept events."
+        },
+        "spark.neurosity.hapticsOnAccept": {
+          "type": "boolean",
+          "default": true,
+          "description": "Send a short Crown haptic pulse after an eyebrow accept when supported."
+        }
+      }
+    }
+  },
+  "dependencies": {}
+}

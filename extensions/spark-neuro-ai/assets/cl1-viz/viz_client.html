@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>CL1-SIM · MEA Activity</title>
+<style>
+  :root{
+    --bg:#0a0c0f; --panel:rgba(17,20,24,.84); --panel2:rgba(24,29,34,.82); --line:rgba(228,235,232,.12);
+    --green:#8ec2ad; --green2:#6aa889; --green-dim:#4f7667; --amber:#d7b568;
+    --text:#e5e2d8; --muted:#9b9a92; --muted2:#65645f;
+    --blue:#7aa7c8;
+    --edge-pad:12px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;font-size:13px;-webkit-font-smoothing:antialiased}
+  .mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+  #app{display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:0;overflow:hidden}
+
+  header{flex:0 0 auto;display:flex;align-items:center;justify-content:center;gap:9px;padding:8px 0 6px;position:relative}
+  .dot{width:7px;height:7px;border-radius:50%;background:var(--green)}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.72}}
+  header .id{font-family:ui-monospace,monospace;letter-spacing:.08em;font-size:13px;color:#f3f0e8}
+  .lucide{width:15px;height:15px;display:block;flex:none}
+  header .badge{position:absolute;right:16px;top:8px;font-size:10px;letter-spacing:.08em;padding:4px 10px;border:1px solid var(--line);
+    border-radius:999px;color:var(--green);text-transform:uppercase;background:rgba(17,20,24,.72);backdrop-filter:blur(14px)}
+  header .conn{position:absolute;left:var(--edge-pad);top:11px;font-size:10px;color:var(--muted)}
+
+  /* nav row: data-source dropdown (left) + tabs (centered) */
+  .navrow{flex:0 0 auto;display:flex;align-items:center;gap:12px;padding:8px var(--edge-pad);border-top:1px solid rgba(255,255,255,.04);border-bottom:1px solid var(--line);background:rgba(17,20,24,.78);backdrop-filter:blur(18px) saturate(1.15)}
+  .navrow>.ds{flex:1 1 0;min-width:0;display:flex;justify-content:flex-start}
+  .navrow>.navpad{flex:1 1 0;min-width:0;display:flex;justify-content:flex-end}
+  .tabs{flex:0 0 auto;display:flex;justify-content:center;gap:20px}
+  .tabs{padding:3px;border:1px solid var(--line);border-radius:999px;background:rgba(10,12,15,.48)}
+  .tabs a{color:var(--muted);cursor:pointer;padding:5px 13px;border-radius:999px;font-size:12px;text-decoration:none}
+  .tabs a.on{color:#f3f0e8;background:rgba(142,194,173,.14)}
+
+  /* data-source dropdown */
+  .ds{position:relative}
+  .ds-btn{display:flex;align-items:center;gap:8px;height:32px;padding:0 12px;background:rgba(24,29,34,.82);border:1px solid var(--line);border-radius:999px;color:var(--text);cursor:pointer;font-size:12px;font-family:inherit;box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
+  .ds-btn:hover{border-color:var(--green-dim);color:#f3f0e8}
+  .ds-btn:focus-visible,.btn:focus-visible,.ds-opt:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+  .ds-caption{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.5px}
+  .ds-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 6px var(--green);flex:none}
+  .ds-current{font-weight:650;color:#f3f0e8;white-space:nowrap}
+  .ds-caret{color:var(--muted);margin-left:1px;transition:transform .12s}
+  .ds-caret .lucide{width:13px;height:13px}
+  .ds.open .ds-caret{color:var(--green);transform:rotate(180deg)}
+  .ds.open .ds-btn{border-color:var(--green-dim)}
+  .ds-menu{position:absolute;top:calc(100% + 7px);left:0;z-index:20;min-width:248px;background:rgba(24,29,34,.94);border:1px solid var(--line);border-radius:18px;padding:6px;box-shadow:0 22px 60px rgba(0,0,0,.42);backdrop-filter:blur(20px) saturate(1.18)}
+  .ds-menu[hidden]{display:none}
+  .ds-opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:transparent;border:0;border-radius:12px;padding:9px 10px;color:var(--text);cursor:pointer;font-family:inherit;font-size:12px}
+  .ds-opt:hover{background:rgba(255,255,255,.055)}
+  .ds-opt.on{background:rgba(142,194,173,.13)}
+  .ds-swatch{width:8px;height:8px;border-radius:50%;flex:none}
+  .ds-swatch.syn,.ds-swatch.local{background:var(--green)}
+  .ds-swatch.cos,.ds-swatch.ssh,.ds-swatch.cor{background:var(--blue)}
+  .ds-swatch.warp{background:var(--amber)}
+  /* right-anchored connection dropdown reuses .ds-* styles */
+  .cx{position:relative}
+  .cx .ds-menu{left:auto;right:0}
+  .ds-optmain{display:flex;flex-direction:column;gap:1px;min-width:0}
+  .ds-optname{font-weight:650;color:#eaf2ea}
+  .ds-opt.on .ds-optname{color:var(--green)}
+  .ds-optsub{color:var(--muted);font-size:10.5px}
+
+  .subtabs{flex:0 0 auto;display:flex;justify-content:center;gap:6px;padding:8px 0 6px;border-bottom:1px solid rgba(255,255,255,.05)}
+  .subtabs a{color:var(--muted);cursor:pointer;padding:5px 12px;border-radius:999px;font-size:12px}
+  .subtabs a.on{color:#f3f0e8;background:rgba(142,194,173,.13)}
+
+  .controls{flex:0 0 auto;display:flex;align-items:center;gap:18px;padding:9px var(--edge-pad);flex-wrap:wrap;font-size:12px;border-bottom:1px solid rgba(255,255,255,.05);background:rgba(10,12,15,.64)}
+  .controls label{display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none;color:var(--text)}
+  .controls .rng{display:flex;align-items:center;gap:8px}
+  .controls input[type=number]{width:66px;background:rgba(24,29,34,.82);border:1px solid var(--line);color:var(--text);
+    border-radius:12px;padding:5px 8px;font-family:ui-monospace,monospace}
+  .controls input[type=range]{accent-color:var(--green2)}
+  .btn{display:inline-flex;align-items:center;gap:7px;background:rgba(24,29,34,.82);border:1px solid var(--line);color:var(--text);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:12px}
+  .btn:hover{border-color:var(--green-dim);color:#f3f0e8}
+  .btn.rec{color:var(--amber);border-color:#4a3f1c}
+  .spacer{flex:1}
+
+  main{flex:1 1 auto;position:relative;min-height:0}
+  canvas{display:block;width:100%;height:100%}
+  #tooltip{position:absolute;pointer-events:none;background:rgba(24,29,34,.92);border:1px solid var(--line);border-radius:12px;
+    padding:3px 8px;font-family:ui-monospace,monospace;font-size:11px;color:#f3f0e8;opacity:0;transition:opacity .1s;white-space:nowrap;z-index:5}
+
+  .statbar{flex:0 0 auto;display:flex;gap:8px;border-top:1px solid var(--line);background:var(--panel);overflow-x:auto;padding:8px 10px}
+  .statbar .s{padding:7px 12px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.025);display:flex;flex-direction:column;gap:1px}
+  .statbar .s .k{font-size:9px;letter-spacing:.5px;color:var(--muted);text-transform:uppercase}
+  .statbar .s .v{font-family:ui-monospace,monospace;font-size:13px;color:#f3f0e8}
+  .statbar .v.real{color:var(--green)} .statbar .v.syn{color:var(--blue)} .statbar .v.stim{color:var(--amber)}
+
+  /* dashboard */
+  #dash{display:none;padding:22px;gap:18px;overflow:auto;height:100%}
+  #dash.on{display:block}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:1080px;margin:0 auto}
+  .card{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015)),var(--panel2);border:1px solid var(--line);border-radius:20px;padding:18px 20px;min-height:190px;box-shadow:0 16px 42px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.035)}
+  .card.tint{background:var(--panel2)}
+  .card .ic{width:36px;height:36px;border-radius:14px;background:rgba(10,12,15,.62);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;margin-bottom:14px;color:var(--green)}
+  .card h3{margin:0;font-size:16px;color:#f3f0e8;font-weight:600}
+  .card .sub{color:var(--muted);font-size:11px;margin:2px 0 14px}
+  .row{display:flex;justify-content:space-between;margin:9px 0;font-size:12px}
+  .row .k{color:var(--muted)} .row .val{font-family:ui-monospace,monospace;color:#f3f0e8}
+  .grid2{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;max-width:1080px;margin:16px auto 0}
+  .meawrap{background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015)),var(--panel2);border:1px solid var(--line);border-radius:20px;padding:16px;box-shadow:0 16px 42px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.035)}
+  .meawrap h4{margin:0 0 10px;font-size:12px;color:var(--muted);font-weight:500;letter-spacing:.5px;text-transform:uppercase}
+  @media (prefers-reduced-motion: reduce){
+    *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <span class="conn mono" id="conn">connecting…</span>
+    <span class="dot"></span><span class="id" id="devid">CL1-SIM</span>
+    <span class="badge" id="modebadge">synthetic</span>
+  </header>
+  <div class="navrow">
+    <div class="ds" id="ds">
+      <button class="ds-btn" id="dsBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Data source">
+        <span class="ds-caption">Data Source</span>
+        <span class="ds-dot" id="dsDot"></span>
+        <span class="ds-current" id="dsCurrent">Local Synthetic</span>
+        <span class="ds-caret"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+      </button>
+      <div class="ds-menu" id="dsMenu" role="listbox" aria-label="Select data source" hidden>
+        <button class="ds-opt on" type="button" role="option" data-src="synthetic" data-action="useSynthetic">
+          <span class="ds-swatch syn"></span>
+          <span class="ds-optmain"><span class="ds-optname">Local Synthetic</span><span class="ds-optsub">On-device simulator</span></span>
+        </button>
+        <button class="ds-opt" type="button" role="option" data-src="cos" data-action="pullCos">
+          <span class="ds-swatch cos"></span>
+          <span class="ds-optmain"><span class="ds-optname">COS Synthetic</span><span class="ds-optsub">Fit from IBM COS recordings</span></span>
+        </button>
+        <button class="ds-opt" type="button" role="option" data-src="ssh" data-action="connectSsh">
+          <span class="ds-swatch ssh"></span>
+          <span class="ds-optmain"><span class="ds-optname">Real CL1</span><span class="ds-optsub">Remote-SSH live device</span></span>
+        </button>
+      </div>
+    </div>
+    <div class="tabs">
+      <a data-tab="dashboard">Dashboard</a>
+      <a class="on" data-tab="activity">Activity</a>
+    </div>
+    <div class="navpad">
+      <div class="cx" id="cx">
+        <button class="ds-btn" id="cxBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Connection">
+          <span class="ds-caption">Connection</span>
+          <span class="ds-dot" id="cxDot"></span>
+          <span class="ds-current" id="cxCurrent">Local</span>
+          <span class="ds-caret"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></span>
+        </button>
+        <div class="ds-menu" id="cxMenu" role="listbox" aria-label="Select connection" hidden>
+          <button class="ds-opt" type="button" role="option" data-conn="warp" data-action="openWarp">
+            <span class="ds-swatch warp"></span>
+            <span class="ds-optmain"><span class="ds-optname">WARP</span><span class="ds-optsub">Cloudflare WARP tunnel</span></span>
+          </button>
+          <button class="ds-opt" type="button" role="option" data-conn="ssh" data-action="connectSsh">
+            <span class="ds-swatch ssh"></span>
+            <span class="ds-optmain"><span class="ds-optname">SSH</span><span class="ds-optsub">Remote-SSH to CL1 device</span></span>
+          </button>
+          <button class="ds-opt" type="button" role="option" data-conn="cor" data-action="pullCos">
+            <span class="ds-swatch cor"></span>
+            <span class="ds-optmain"><span class="ds-optname">BioLLM COR</span><span class="ds-optsub">Cloud object recordings</span></span>
+          </button>
+          <button class="ds-opt on" type="button" role="option" data-conn="local" data-action="useSynthetic">
+            <span class="ds-swatch local"></span>
+            <span class="ds-optmain"><span class="ds-optname">Local</span><span class="ds-optsub">On-device simulator</span></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="activity" style="display:flex;flex-direction:column;flex:1;min-height:0">
+    <div class="subtabs">
+      <a class="on" data-view="signal">Signal</a>
+      <a data-view="spikes">Spikes</a>
+    </div>
+    <div class="controls">
+      <label><input type="checkbox" id="c3d" checked> 3D</label>
+      <label><input type="checkbox" id="cstim" checked> Click to Stimulate</label>
+      <span class="rng">Visible Range: ±
+        <input type="number" id="rngv" value="100" min="20" max="500" step="1"><svg class="lucide" style="opacity:.45;margin-left:-2px;width:13px;height:13px" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg> µV
+        <input type="range" id="rngs" min="20" max="500" value="100" style="width:150px">
+      </span>
+      <span class="spacer"></span>
+      <button class="btn" id="btnreset">Reset</button>
+      <button class="btn" id="btnpause">Pause</button>
+      <button class="btn" id="btnrec"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg>Record</button>
+    </div>
+    <main>
+      <canvas id="scope"></canvas>
+      <div id="tooltip" class="mono"></div>
+    </main>
+    <div class="statbar">
+      <div class="s"><span class="k">Clock</span><span class="v" id="s_clock">0.0s</span></div>
+      <div class="s"><span class="k">Active ch</span><span class="v" id="s_active">0 / 64</span></div>
+      <div class="s"><span class="k">Pop. rate</span><span class="v" id="s_rate">0 Hz</span></div>
+      <div class="s"><span class="k">Real spikes</span><span class="v real" id="s_real">0</span></div>
+      <div class="s"><span class="k">Synthetic</span><span class="v syn" id="s_syn">0</span></div>
+      <div class="s"><span class="k">Stims sent</span><span class="v stim" id="s_stim">0</span></div>
+      <div class="s"><span class="k">Source</span><span class="v" id="s_src">synthetic</span></div>
+    </div>
+  </div>
+
+  <div id="dash">
+    <div class="cards">
+      <div class="card tint"><div class="ic"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></div><h3>Vitals</h3><div class="sub">simulated environment</div>
+        <div class="row"><span class="k">Temperature</span><span class="val">37.00 °C</span></div>
+        <div class="row"><span class="k">Carbon Dioxide</span><span class="val">5.00 %</span></div>
+        <div class="row"><span class="k">Oxygen</span><span class="val">20.00 %</span></div>
+      </div>
+      <div class="card tint"><div class="ic"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6c2.7-2 5.3-2 8 0s5.3 2 8 0 4-1.5 4-1.5"/><path d="M2 12c2.7-2 5.3-2 8 0s5.3 2 8 0 4-1.5 4-1.5"/><path d="M2 18c2.7-2 5.3-2 8 0s5.3 2 8 0 4-1.5 4-1.5"/></svg></div><h3>Pump Speed</h3><div class="sub">uL/min</div>
+        <div class="row"><span class="k">MEA</span><span class="val">20</span></div>
+        <div class="row"><span class="k">Gas</span><span class="val">500</span></div>
+        <div class="row"><span class="k">Reservoir</span><span class="val">0</span></div>
+      </div>
+      <div class="card"><div class="ic"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.2a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.3a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.7l-.2.1a2 2 0 0 0-.7 2.7l.2.3a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.2a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.2a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.3a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.7v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.3a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.2a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2Z"/><circle cx="12" cy="12" r="3"/></svg></div><h3>System</h3><div class="sub" id="d_ver">cl1-sim</div>
+        <div class="row"><span class="k">Source</span><span class="val" id="d_src">synthetic</span></div>
+        <div class="row"><span class="k">Session</span><span class="val" id="d_up">0s</span></div>
+        <div class="row"><span class="k">Channels</span><span class="val" id="d_ch">64</span></div>
+      </div>
+    </div>
+    <div class="grid2">
+      <div class="meawrap"><h4>MEA · firing-rate heatmap</h4><canvas id="mea" style="width:100%;height:320px"></canvas></div>
+      <div class="card"><div class="ic"><svg class="lucide" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/><path d="M3 12c0 1.7 4 3 9 3s9-1.3 9-3"/></svg></div><h3>Data Assurance</h3><div class="sub">provenance of the served stream</div>
+        <div class="row"><span class="k">Real spikes (replay)</span><span class="val" id="d_real" style="color:var(--green)">0</span></div>
+        <div class="row"><span class="k">Synthetic (augment)</span><span class="val" id="d_syn" style="color:var(--blue)">0</span></div>
+        <div class="row"><span class="k">Stims injected</span><span class="val" id="d_stim" style="color:var(--amber)">0</span></div>
+        <div class="row"><span class="k">Active channels</span><span class="val" id="d_active">0</span></div>
+        <div class="row"><span class="k">Population rate</span><span class="val" id="d_rate">0 Hz</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+// API base is same-origin by default; a VS Code webview (or any embed) can set
+// window.CL1_API_BASE = 'http://127.0.0.1:<port>' before this script to point at the backend.
+const API_BASE = (window.CL1_API_BASE || '');
+const G = 8;
+// EMPTY = the four corner channels: drawn as blank space (no tile at all).
+const EMPTY = new Set([0,7,56,63]);
+// RESERVED = channels that never spike and can't be stimulated. Channel 4 is drawn
+// like a normal electrode (waveform fill-in animation) but stays inactive by default.
+const RESERVED = new Set([0,4,7,56,63]);
+const canvas = document.getElementById('scope'), ctx = canvas.getContext('2d');
+const mea = document.getElementById('mea'), mctx = mea.getContext('2d');
+const tip = document.getElementById('tooltip');
+let dpr = Math.max(1, window.devicePixelRatio||1);
+
+const S = {
+  snap:null, snapPerf:0, windowMs:2500, chan:64,
+  view:'signal', tab:'activity', is3d:true, clickStim:true, range:100,
+  paused:false, tiles:[], flash:{}, hoverCh:-1,
+};
+let sourceParentControlled = false;
+
+const DS_LABELS = { synthetic:'Local Sim', cos:'BioLLM COR', ssh:'Real CL1' };
+function setSourceStatus(status, fromParent){
+  if(fromParent) sourceParentControlled = true;
+  const clean = status === 'cos' || status === 'ssh' ? status : 'synthetic';
+  document.getElementById('dsCurrent').textContent = DS_LABELS[clean];
+  const dot = document.getElementById('dsDot');
+  const col = clean === 'synthetic' ? 'var(--green)' : 'var(--blue)';
+  dot.style.background = col; dot.style.boxShadow = 'none';
+  document.querySelectorAll('#dsMenu .ds-opt').forEach(o=>o.classList.toggle('on', o.dataset.src === clean));
+}
+const CX_LABELS = { local:'Local', warp:'WARP', ssh:'SSH', cor:'BioLLM COR' };
+const CX_COLORS = { local:'var(--green)', warp:'var(--amber)', ssh:'var(--blue)', cor:'var(--blue)' };
+function setConnection(conn){
+  const clean = CX_LABELS[conn] ? conn : 'local';
+  document.getElementById('cxCurrent').textContent = CX_LABELS[clean];
+  const dot = document.getElementById('cxDot');
+  dot.style.background = CX_COLORS[clean]; dot.style.boxShadow = 'none';
+  document.querySelectorAll('#cxMenu .ds-opt').forEach(o=>o.classList.toggle('on', o.dataset.conn === clean));
+}
+function requestSource(action){
+  if(window.parent && window.parent !== window){
+    window.parent.postMessage({source:'spark.cl1Viz',type:'sourceAction',action}, '*');
+  }
+}
+window.addEventListener('message', event=>{
+  const data = event.data || {};
+  if(data.type === 'sourceState') setSourceStatus(data.status, true);
+});
+
+function fit(c){ const r=c.getBoundingClientRect(); c.width=Math.max(2,r.width*dpr); c.height=Math.max(2,r.height*dpr); }
+function resize(){ dpr=Math.max(1,window.devicePixelRatio||1); fit(canvas); if(S.tab==='dashboard') fit(mea); }
+window.addEventListener('resize', resize);
+
+// ---- networking ----
+async function poll(){
+  try{
+    const r = await fetch(API_BASE+'/api/frame',{cache:'no-store'});
+    S.snap = await r.json(); S.snapPerf = performance.now();
+    S.windowMs = S.snap.window_ms; S.chan = S.snap.channel_count;
+    const mode=S.snap.mode;
+    document.getElementById('conn').textContent = mode==='model'?'live · model (COS-fit)':mode==='corpus'?'live · real data (COS)':'live · synthetic';
+    document.getElementById('modebadge').textContent = mode==='model'?'MODEL · FIT FROM COS':mode==='corpus'?'REAL · COS REPLAY':'SYNTHETIC';
+    if(!sourceParentControlled) setSourceStatus(mode==='synthetic' ? 'synthetic' : 'cos', false);
+    document.getElementById('devid').textContent = S.snap.device_id||'CL1-SIM';
+    S.paused = S.snap.paused;
+    document.getElementById('btnpause').textContent = S.paused?'Resume':'Pause';
+  }catch(e){ document.getElementById('conn').textContent='disconnected'; }
+}
+setInterval(poll, 100); poll();
+
+async function post(path, body){ try{ await fetch(API_BASE+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body||{})}); }catch(e){} }
+
+// ---- deterministic per-channel noise (smooth grass) ----
+function noise(ch, tMs, amp){
+  const p = ch*1.7;
+  return amp*(0.4*Math.sin(tMs*0.11+p)+0.26*Math.sin(tMs*0.29+p*1.7)+0.2*Math.sin(tMs*0.74+p*2.3)
+    +0.16*Math.sin(tMs*1.7+p*0.6)+0.12*Math.sin(tMs*3.3+p*2.9)+0.09*Math.sin(tMs*6.1+p*1.3));
+}
+// biphasic spike deflection shape (down then up), x in ms from spike
+function spikeShape(dx){ const w=1.6; const u=dx/w; if(Math.abs(u)>3) return 0; return -u*Math.exp(-u*u)*2.2; }
+
+function renderNow(){ return S.snap ? S.snap.clock_ms + (performance.now()-S.snapPerf) : 0; }
+
+// ---- SIGNAL (true perspective-projected MEA plane, like CL1) ----
+const P3 = {pitch:0.98, yaw:0.0, cam:6.0, scale:0.62};  // yaw:0 -> faces forward (symmetric 1-point perspective)
+function lerp2(a,b,t){ return [a[0]+(b[0]-a[0])*t, a[1]+(b[1]-a[1])*t]; }
+// tile-local coords -> screen. fx: 0=left,1=right (time within a row). fy: 0=top,1=bottom.
+function tp(T,fx,fy){ const top=lerp2(T.tl,T.tr,fx), bot=lerp2(T.bl,T.br,fx); return lerp2(top,bot,fy); }
+const ROWS=8;   // historical rows per square; the most recent prints at the bottom
+function proj0(gx, gz){
+  // project a plane point (gx = column axis, gz = row/depth) to raw 2D (unfitted).
+  const cyaw=Math.cos(P3.yaw), syaw=Math.sin(P3.yaw), cp=Math.cos(P3.pitch), sp=Math.sin(P3.pitch);
+  const X=gx*P3.scale, Z=gz*P3.scale;
+  const x1 =  X*cyaw + Z*syaw;      // yaw about vertical
+  const z1 = -X*syaw + Z*cyaw;
+  const y2 = -z1*sp;                // pitch tilts the plane back
+  const z2 =  z1*cp + P3.cam;       // perspective divide
+  return [ x1*1000/z2, y2*1000/z2 ];
+}
+function tiles3d(W,H){
+  const raw=[]; const ins=0.08;
+  for(let r=0;r<G;r++)for(let c=0;c<G;c++){
+    const xL=c-4+ins, xR=c-3-ins, zB=(3.5-r)+0.5-ins, zF=(3.5-r)-0.5+ins; // zB back/far/top, zF front/near/bottom
+    raw.push({ch:r*G+c, tl:proj0(xL,zB), tr:proj0(xR,zB), bl:proj0(xL,zF), br:proj0(xR,zF)});
+  }
+  // Fit the projected plane to the available canvas. The CL1 tray is naturally tall in
+  // perspective; independent x/y fit avoids wasting a large empty side gutter.
+  let minx=1e9,maxx=-1e9,miny=1e9,maxy=-1e9;
+  for(const t of raw) for(const k of ['tl','tr','bl','br']){ const p=t[k];
+    if(p[0]<minx)minx=p[0]; if(p[0]>maxx)maxx=p[0]; if(p[1]<miny)miny=p[1]; if(p[1]>maxy)maxy=p[1]; }
+  const padX=Math.max(2*dpr,W*0.004), padY=H*0.02;
+  const sx=(W-2*padX)/(maxx-minx), sy=(H-2*padY)/(maxy-miny);
+  const ox=padX-minx*sx, oy=padY-miny*sy;
+  const fit=p=>[p[0]*sx+ox,p[1]*sy+oy];
+  return raw.map(t=>({ch:t.ch, tl:fit(t.tl), tr:fit(t.tr), bl:fit(t.bl), br:fit(t.br)}));
+}
+function flatLayout(W,H){
+  const tiles=[]; const m=Math.min(W,H)*0.03, gw=W-2*m, gh=H-2*m, tw=gw/G, th=gh/G, p=tw*0.06;
+  for(let r=0;r<G;r++)for(let c=0;c<G;c++){
+    const x=m+c*tw+p, y=m+r*th+p, w=tw-2*p, h=th-2*p;
+    tiles.push({ch:r*G+c, tl:[x,y], tr:[x+w,y], bl:[x,y+h], br:[x+w,y+h]});
+  }
+  return tiles;
+}
+function quadPath(T){ ctx.beginPath(); ctx.moveTo(T.tl[0],T.tl[1]); ctx.lineTo(T.tr[0],T.tr[1]); ctx.lineTo(T.br[0],T.br[1]); ctx.lineTo(T.bl[0],T.bl[1]); ctx.closePath(); }
+function hash1(x){ const s=Math.sin(x)*43758.5453; return s-Math.floor(s); }
+function envAmp(ch, tt){ // per-column raw-noise envelope height (scrolls with time)
+  const q=Math.floor(tt*3.0);
+  const r1=hash1(ch*12.9+q*2.13), r2=hash1(ch*4.7+q*7.31+2.0);
+  return 0.14 + 0.5*r1*r1 + 0.22*r2;
+}
+// A lollipop marker placed in a history ROW. fx = horizontal (time within the row);
+// rowTop = the row's top edge as a tile fraction (0..1). The ring sits just below the
+// row top and its stem drops toward the front of the row. It ENTERS (grows in) over
+// ~160 ms. kind 'spike' -> hollow GREEN ring; kind 'stim' -> CYAN DIAMOND.
+function drawLollipop(T, fx, rowTop, age, kind){
+  const rh=1/ROWS, e=Math.min(1,Math.max(0,age)/160);
+  const ring=tp(T,fx,rowTop+rh*0.18);
+  const stemEnd=tp(T,fx,rowTop+rh*(0.18+0.7*e));
+  const r=(kind==='stim'?3.0:2.1)*dpr*(0.5+0.5*e);
+  const col=kind==='stim'?'215,181,104':'142,194,173';
+  ctx.strokeStyle=`rgba(${col},0.92)`; ctx.lineWidth=1.4*dpr;
+  ctx.beginPath(); ctx.moveTo(ring[0],ring[1]); ctx.lineTo(stemEnd[0],stemEnd[1]); ctx.stroke();
+  if(kind==='stim'){                                  // cyan diamond
+    ctx.beginPath(); ctx.moveTo(ring[0],ring[1]-r); ctx.lineTo(ring[0]+r,ring[1]);
+    ctx.lineTo(ring[0],ring[1]+r); ctx.lineTo(ring[0]-r,ring[1]); ctx.closePath();
+    ctx.lineWidth=1.7*dpr; ctx.stroke();
+  } else {                                            // hollow green ring
+    ctx.beginPath(); ctx.arc(ring[0],ring[1],r,0,7); ctx.lineWidth=1.5*dpr; ctx.stroke();
+  }
+}
+// THE ELECTRODE SQUARE loads its uV trace LEFT->RIGHT like a scope sweep. Time is
+// the horizontal axis; a bright cursor sweeps across drawing the trace, and each
+// column fades as the cursor comes back around to overwrite it. Spikes drop a
+// green ring where the sweep crossed them, entering (growing in) as it passes.
+// THE ELECTRODE SQUARE = 8 HISTORY ROWS. Each row is one completed left->right sweep
+// of this electrode's uV. The MOST RECENT row prints at the BOTTOM and is still
+// loading left->right (bright cursor); older rows sit above it and shift up as each
+// new row completes. Spikes drop a green ring in the row/column where they occurred.
+function drawSquareWave(T, cd, rate, now, t0){
+  const active=rate>0, rh=1/ROWS;
+  // Vertical scale from the "Visible Range: ± µV" control. 100 µV is the baseline gain;
+  // a SMALLER range zooms in (bigger deflections), a LARGER range flattens the trace.
+  const vscale=Math.max(0.2, Math.min(3, 100/(S.range||100)));
+  const rowDur=S.windowMs/ROWS, p=Math.floor(now/rowDur), prog=(now/rowDur)-p;
+  const yOff=prog*rh;                             // rows slide up SMOOTHLY by the load progress
+  const wpx=Math.hypot(T.tr[0]-T.tl[0],T.tr[1]-T.tl[1]);
+  const N=Math.max(18,Math.min(90,Math.round(wpx/(1.7*dpr))));
+  ctx.save(); quadPath(T); ctx.clip();            // keep the sliding rows inside the square
+  for(let dr=0;dr<=ROWS;dr++){                     // dr:0 top(oldest) .. ROWS bottom(newest, rising in)
+    const s=p-(ROWS-dr), loading=(dr===ROWS), fyMid=(dr+0.55)*rh-yOff, amp=rh*0.4*vscale;
+    const recency=Math.max(0,Math.min(1,dr/ROWS));
+    ctx.beginPath();
+    for(let i=0;i<=N;i++){ const fx=i/N; if(loading&&fx>prog) break;
+      const a=envAmp(T.ch, s*rowDur+fx*rowDur);
+      const a0=tp(T,fx,fyMid-a*amp), a1=tp(T,fx,fyMid+a*amp);
+      ctx.moveTo(a0[0],a0[1]); ctx.lineTo(a1[0],a1[1]);
+    }
+    ctx.strokeStyle=`rgba(${active?142:128},${active?194:170},${active?173:150},${0.12+0.46*recency})`;
+    ctx.lineWidth=Math.max(1,1.0*dpr); ctx.stroke();
+  }
+  // loading cursor on the newest (rising) row
+  { const fyMid=(ROWS+0.55)*rh-yOff, a=tp(T,prog,fyMid-rh*0.4), b=tp(T,prog,fyMid+rh*0.4);
+    ctx.strokeStyle='rgba(243,240,232,0.72)'; ctx.lineWidth=1.4*dpr;
+    ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0],b[1]); ctx.stroke(); }
+  if(cd) for(const st of cd.t){ const ss=Math.floor(st/rowDur), dr=ROWS-(p-ss);
+    if(dr<0||dr>ROWS) continue; const fx=(st/rowDur)-ss;
+    if(dr===ROWS && fx>prog) continue;
+    drawLollipop(T, fx, dr*rh-yOff, now-st, 'spike'); }
+  ctx.restore();
+}
+
+function drawSignal(){
+  const W=canvas.width, H=canvas.height; ctx.clearRect(0,0,W,H);
+  const tiles = S.is3d?tiles3d(W,H):flatLayout(W,H);
+  S.tiles = tiles;
+  const now = renderNow(), t0 = now - S.windowMs;
+  const chData = S.snap ? S.snap.channels : [];
+  for(const T of tiles){
+    if(EMPTY.has(T.ch)) continue;           // empty corners: leave blank (no tile drawn)
+    const cd = chData[T.ch]; const rate = cd?cd.rate:0;
+    quadPath(T);
+    ctx.fillStyle = (T.ch===S.hoverCh?'rgba(36,43,40,0.72)':'rgba(18,18,20,0.66)');
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(48,50,54,0.55)'; ctx.lineWidth=dpr; ctx.stroke();
+    drawSquareWave(T, cd, rate, now, t0);   // dense waveform fill-in (reserved ch4 animates but never spikes)
+    const f=S.flash[T.ch]; if(f){ const a=Math.max(0,1-(performance.now()-f)/600); if(a>0){ quadPath(T); ctx.strokeStyle=`rgba(215,181,104,${a})`; ctx.lineWidth=2*dpr; ctx.stroke(); } }
+  }
+  // stimulation you triggered -> a cyan DIAMOND in the row/column where it landed
+  if(S.snap){ const rowDur=S.windowMs/ROWS, p=Math.floor(now/rowDur), prog=(now/rowDur)-p, yOff=prog/ROWS;
+    for(const s of S.snap.stims){ const T=tiles[s.ch]; if(!T) continue;
+      const ss=Math.floor(s.t/rowDur), dr=ROWS-(p-ss); if(dr<0||dr>ROWS) continue;
+      const fx=(s.t/rowDur)-ss; if(dr===ROWS && fx>prog) continue;
+      drawLollipop(T, fx, dr/ROWS-yOff, now-s.t, 'stim'); } }
+}
+
+// ---- SPIKES (raster) ----
+function drawSpikes(){
+  const W=canvas.width,H=canvas.height; ctx.clearRect(0,0,W,H);
+  const now=renderNow(), t0=now-S.windowMs;
+  const left=44*dpr, top=10*dpr, gh=H-top-16*dpr, gw=W-left-70*dpr;
+  const chd=S.snap?S.snap.channels:[];
+  ctx.strokeStyle='rgba(40,60,44,0.4)'; ctx.lineWidth=dpr;
+  for(let ch=0;ch<S.chan;ch++){
+    const y=top+ch/S.chan*gh;
+    if(ch%8===0){ ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(left+gw,y);ctx.stroke();
+      ctx.fillStyle='var(--muted)';ctx.fillStyle='rgba(111,126,111,0.9)';ctx.font=`${9*dpr}px ui-monospace`;ctx.fillText('ch'+ch,4*dpr,y+8*dpr); }
+    const cd=chd[ch]; if(!cd) continue;
+    const reserved=RESERVED.has(ch);
+    for(const st of cd.t){ const fx=(st-t0)/S.windowMs; if(fx<0||fx>1)continue;
+      const x=left+fx*gw; const rec=1-Math.min(1,(now-st)/S.windowMs);
+      ctx.fillStyle=reserved?'rgba(96,96,92,0.45)':`rgba(142,194,173,${0.32+0.48*rec})`;
+      ctx.fillRect(x,y-1.4*dpr,1.6*dpr,3.4*dpr); }
+    // rate bar
+    const rb=Math.min(1,cd.rate/12);
+    ctx.fillStyle='rgba(142,194,173,0.52)'; ctx.fillRect(left+gw+8*dpr,y-1.5*dpr,rb*54*dpr,3*dpr);
+  }
+  ctx.fillStyle='rgba(111,126,111,0.9)';ctx.font=`${9*dpr}px ui-monospace`;
+  ctx.fillText('−'+(S.windowMs/1000).toFixed(1)+'s',left,H-4*dpr); ctx.fillText('now',left+gw-16*dpr,H-4*dpr);
+  ctx.fillText('rate',left+gw+8*dpr,top+8*dpr);
+}
+
+// ---- dashboard heatmap ----
+function drawMea(){
+  const W=mea.width,H=mea.height; mctx.clearRect(0,0,W,H);
+  const chd=S.snap?S.snap.channels:[]; const m=Math.min(W,H)*0.06; const tw=(W-2*m)/G, th=(H-2*m)/G;
+  for(let r=0;r<G;r++)for(let c=0;c<G;c++){ const ch=r*G+c; if(EMPTY.has(ch)) continue; const cd=chd[ch]; const rate=cd?cd.rate:0;
+    const x=m+c*tw+tw/2, y=m+r*th+th/2, rad=Math.min(tw,th)*0.34;
+    const a=Math.min(1,rate/10);
+    mctx.beginPath();mctx.arc(x,y,rad,0,7);
+    mctx.fillStyle=`rgba(${42+a*86},${58+a*136},${54+a*119},${0.28+0.58*a})`;
+    mctx.fill(); mctx.strokeStyle='rgba(60,64,61,0.55)';mctx.lineWidth=1;mctx.stroke();
+  }
+}
+
+// ---- main loop ----
+function frame(){
+  if(S.tab==='activity'){ if(S.view==='signal') drawSignal(); else drawSpikes();
+    if(S.snap){ const st=S.snap.stats;
+      document.getElementById('s_clock').textContent=(S.snap.clock_ms/1000).toFixed(1)+'s';
+      document.getElementById('s_active').textContent=st.active_channels+' / '+S.chan;
+      document.getElementById('s_rate').textContent=st.total_rate_hz+' Hz';
+      document.getElementById('s_real').textContent=st.real_total.toLocaleString();
+      document.getElementById('s_syn').textContent=st.syn_total.toLocaleString();
+      document.getElementById('s_stim').textContent=st.stim_total;
+      document.getElementById('s_src').textContent=S.snap.mode;
+    }
+  } else { drawMea();
+    if(S.snap){ const st=S.snap.stats;
+      document.getElementById('d_src').textContent=S.snap.mode; document.getElementById('d_ch').textContent=S.chan;
+      document.getElementById('d_up').textContent=(S.snap.clock_ms/1000).toFixed(0)+'s';
+      document.getElementById('d_real').textContent=st.real_total.toLocaleString();
+      document.getElementById('d_syn').textContent=st.syn_total.toLocaleString();
+      document.getElementById('d_stim').textContent=st.stim_total;
+      document.getElementById('d_active').textContent=st.active_channels+' / '+S.chan;
+      document.getElementById('d_rate').textContent=st.total_rate_hz+' Hz';
+    }
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// ---- interaction ----
+function hitTile(mx,my){ for(let i=S.tiles.length-1;i>=0;i--){ const T=S.tiles[i];
+  const xs=[T.tl[0],T.tr[0],T.bl[0],T.br[0]], ys=[T.tl[1],T.tr[1],T.bl[1],T.br[1]];
+  if(mx>=Math.min(...xs)&&mx<=Math.max(...xs)&&my>=Math.min(...ys)&&my<=Math.max(...ys)) return T; } return null; }
+canvas.addEventListener('mousemove',e=>{
+  if(S.view!=='signal'){tip.style.opacity=0;S.hoverCh=-1;return;}
+  const r=canvas.getBoundingClientRect(); const mx=(e.clientX-r.left)*dpr,my=(e.clientY-r.top)*dpr;
+  const T=hitTile(mx,my);
+  if(T && EMPTY.has(T.ch)){ tip.style.opacity=0; S.hoverCh=-1; return; }   // empty corners aren't interactive
+  S.hoverCh=T?T.ch:-1;
+  if(T){ tip.style.opacity=1; tip.style.left=(e.clientX-r.left+12)+'px'; tip.style.top=(e.clientY-r.top+10)+'px';
+    tip.textContent='Channel '+T.ch+(RESERVED.has(T.ch)?' · inactive':' · '+((S.snap&&S.snap.channels[T.ch])?S.snap.channels[T.ch].rate:0)+' Hz'); }
+  else tip.style.opacity=0;
+});
+canvas.addEventListener('mouseleave',()=>{tip.style.opacity=0;S.hoverCh=-1;});
+canvas.addEventListener('click',e=>{
+  if(S.view!=='signal'||!S.clickStim) return;
+  const r=canvas.getBoundingClientRect(); const T=hitTile((e.clientX-r.left)*dpr,(e.clientY-r.top)*dpr);
+  if(T&&!RESERVED.has(T.ch)){ S.flash[T.ch]=performance.now(); post('/api/stim',{channel:T.ch,amplitude_uA:0.25}); }
+});
+
+// controls
+document.getElementById('c3d').onchange=e=>S.is3d=e.target.checked;
+document.getElementById('cstim').onchange=e=>S.clickStim=e.target.checked;
+const rv=document.getElementById('rngv'), rs=document.getElementById('rngs');
+function setRange(v){ v=Math.max(20,Math.min(500,+v||100)); S.range=v; rv.value=v; rs.value=v; }
+rv.oninput=e=>setRange(e.target.value); rs.oninput=e=>setRange(e.target.value);
+document.getElementById('btnreset').onclick=()=>post('/api/control',{action:'reset'});
+document.getElementById('btnpause').onclick=()=>post('/api/control',{action:S.paused?'resume':'pause'});
+document.getElementById('btnrec').onclick=e=>{ e.target.classList.toggle('rec'); };
+// generic dropdown wiring (shared by the data-source and connection menus)
+function wireDropdown(rootId, btnId, menuId){
+  const root=document.getElementById(rootId), btn=document.getElementById(btnId), menu=document.getElementById(menuId);
+  const close=()=>{ root.classList.remove('open'); menu.hidden=true; btn.setAttribute('aria-expanded','false'); };
+  const open=()=>{ root.classList.add('open'); menu.hidden=false; btn.setAttribute('aria-expanded','true'); };
+  btn.onclick=e=>{ e.stopPropagation(); menu.hidden?open():close(); };
+  document.addEventListener('click', e=>{ if(!root.contains(e.target)) close(); });
+  return { root, close };
+}
+const dsDrop = wireDropdown('ds','dsBtn','dsMenu');
+document.querySelectorAll('#dsMenu .ds-opt').forEach(opt=>opt.onclick=()=>{
+  setSourceStatus(opt.dataset.src, true); requestSource(opt.dataset.action); dsDrop.close();
+});
+const cxDrop = wireDropdown('cx','cxBtn','cxMenu');
+document.querySelectorAll('#cxMenu .ds-opt').forEach(opt=>opt.onclick=()=>{
+  setConnection(opt.dataset.conn); requestSource(opt.dataset.action); cxDrop.close();
+});
+document.addEventListener('keydown', e=>{ if(e.key==='Escape'){ dsDrop.close(); cxDrop.close(); } });
+
+function setTab(tab){
+  S.tab = tab === 'dashboard' ? 'dashboard' : 'activity';
+  document.querySelectorAll('.tabs a[data-tab]').forEach(x=>x.classList.toggle('on',x.dataset.tab===S.tab));
+  document.getElementById('activity').style.display=S.tab==='activity'?'flex':'none';
+  document.getElementById('dash').classList.toggle('on',S.tab==='dashboard');
+  resize();
+}
+document.querySelectorAll('.tabs a[data-tab]').forEach(a=>a.onclick=()=>setTab(a.dataset.tab));
+document.querySelectorAll('.subtabs a').forEach(a=>a.onclick=()=>{
+  S.view=a.dataset.view; document.querySelectorAll('.subtabs a').forEach(x=>x.classList.toggle('on',x===a));
+});
+setTab('activity');
+resize();
+</script>
+</body>
+</html>
